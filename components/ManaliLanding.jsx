@@ -39,6 +39,11 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
     { q: "How many days are enough for Manali?", a: "Four to six days covers Manali's main sights: Solang Valley, Hidimba Temple, Old Manali and the Atal Tunnel side trip to Sissu. Add one or two days if you want to include Kasol or Jibhi." },
     { q: "How far is Manali from Delhi, and how do I get there?", a: "Manali is about 540 km from Delhi, roughly 12 to 14 hours by road. Our group trips leave from Delhi on batch dates, so you travel with the group instead of arranging transport yourself." },
     { q: "Do I need a permit for Rohtang Pass?", a: "Yes, vehicles need a permit to go to Rohtang Pass, and the rules and daily limits change from season to season. The pass is usually closed in winter. Check the inclusions of the package you pick, and confirm current rules before you travel." },
+    ...(!c ? [
+      { q: "Can couples book a Manali tour package?", a: "Couples can enquire about joining a listed Manali group departure or ask about a private itinerary. Confirm room-sharing arrangements, accommodation, departure availability and the final quote with our team before booking." },
+      { q: "What is included in a Manali tour package from Delhi?", a: "Inclusions depend on the specific package. Compare the package details for pickup city, transport, stay, meals, sightseeing and any exclusions. Flights or trains to Delhi are not automatically included." },
+      { q: "Are Manali packages suitable for groups and solo travellers?", a: "Our group-trip options can suit solo travellers and friends travelling together. Check the minimum group size, room sharing, available departure and itinerary details of the specific package." },
+    ] : []),
     { q: "How do I book a Manali trip with Humsafar Community?", a: "Pick a package, choose your departure date and tap Book on WhatsApp, or leave your number in the callback form and we will message you. No payment is needed to enquire." },
   ];
 
@@ -165,6 +170,55 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             <h2 style={h2}>Getting from {c.name} to Delhi</h2>
             <p style={p}>{c.reach}</p>
             <p style={p}>The Delhi pickup point is shown on each package page. If you are unsure about your flight or train timings, message us before you book.</p>
+          </section>
+        )}
+
+        {!c && (
+          <section aria-label="Compare Manali packages by travel style" style={{ ...section, paddingTop: 56 }}>
+            <h2 style={h2}>Find the right Manali trip package for your travel style</h2>
+            <p style={{ ...p, maxWidth: 950 }}>
+              Comparing Manali tour packages for couples, friends or a group from Delhi?
+              Start with the actual listed itineraries and prices above. Check the stay,
+              transport, pickup location and exclusions rather than relying on a generic
+              &ldquo;all-inclusive&rdquo; price.
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 18 }}>
+              {[
+                {
+                  title: "Manali tour package from Delhi",
+                  body: "Compare Delhi pickup options, travel duration and the Manali sightseeing days. Confirm the exact departure point and return timing before booking onward journeys.",
+                  link: "/packages/best-manali-tour-packages-from-delhi-6-days-5-nights",
+                  cta: "Explore a Delhi–Manali itinerary"
+                },
+                {
+                  title: "Manali tour package for couples",
+                  body: "Ask about room-sharing choices, a private versus group trip, accommodation and time for sightseeing. A couple-specific rate needs a confirmed quote.",
+                  link: "#callback",
+                  cta: "Request a couple trip quote"
+                },
+                {
+                  title: "Manali group tour packages",
+                  body: "Compare package duration, group travel arrangements and activities. If you are travelling solo or with friends, verify the joining location and room-sharing terms.",
+                  link: "#packages",
+                  cta: "Compare group trip options"
+                }
+              ].map((option) => (
+                <article key={option.title} style={{ borderRadius: 18, border: "1px solid #d1d5db", padding: 22, background: "#fff" }}>
+                  <h3 style={{ fontSize: 20, color: "#064e3b", margin: "0 0 12px" }}>{option.title}</h3>
+                  <p style={{ ...p, fontSize: 15, lineHeight: 1.7 }}>{option.body}</p>
+                  <Link href={option.link} style={{ color: "#065f46", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>{option.cta}</Link>
+                </article>
+              ))}
+            </div>
+            <h3 style={{ fontSize: 21, color: "#0e1117", margin: "28px 0 10px" }}>What affects Manali package prices?</h3>
+            <p style={{ ...p, maxWidth: 950 }}>
+              A Manali trip package price depends on the number of days, travel season,
+              transport and pickup city, accommodation and room sharing, included meals,
+              sightseeing and any optional activities. The prices on the listed tour cards
+              are per-person starting points where supplied, not a universal fixed price
+              for every traveller. Always check each package page and request a final
+              quote for your preferred departure.
+            </p>
           </section>
         )}
 
