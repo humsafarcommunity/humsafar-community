@@ -64,6 +64,13 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   // This high-impression Sissu guide is part of the Manali trip-planning journey.
   // Give readers one relevant, clearly labeled path to the commercial Manali hub.
   const isSissuGuide = blog.slug === "atal-tunnel-and-sissu-day-trip-from-manali-complete-guide";
+  // Distinguish informational Manali cost/itinerary guides from the actual bookable
+  // package collection. GSC shows these older guides earning package-related
+  // impressions; a direct contextual link helps both readers and crawlers.
+  const isManaliPackagePlanningGuide = [
+    "manali-tour-package",
+    "manali-tour-package-2026-complete-cost-itinerary-and-booking-guide"
+  ].includes(blog.slug);
   // Related articles with overlapping search intent: link readers to the fuller
   // topical guide without changing canonicals or redirecting unreviewed CMS content.
   const companionGuide = {
@@ -172,6 +179,20 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               </p>
               <Link href="/manali-tour-packages" onClick={() => track("manali_package_hub_click", { event_label: "sissu_guide_intro" })} style={{ color: "#065f46", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>
                 Compare Manali packages, prices and dates →
+              </Link>
+            </aside>
+          )}
+          {isManaliPackagePlanningGuide && (
+            <aside aria-label="Compare available Manali tour packages" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "18px 22px", borderRadius: 16, margin: "16px 0 24px" }}>
+              <h2 style={{ color: "#064e3b", fontSize: 21, marginBottom: 7 }}>Looking to book a Manali tour package?</h2>
+              <p style={{ margin: "0 0 12px", lineHeight: 1.6, color: "#334155" }}>
+                This article explains trip planning, costs and itineraries. To compare
+                packages you can actually enquire about, see our current Manali
+                group-trip listings, available departure options, prices and inclusions.
+                Confirm the exact departure and final quote before booking.
+              </p>
+              <Link href="/manali-tour-packages" onClick={() => track("manali_package_hub_click", { event_label: "manali_cost_guide_intro" })} style={{ color: "#065f46", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>
+                Compare Manali tour packages and itineraries →
               </Link>
             </aside>
           )}
