@@ -160,6 +160,21 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
       {/* ── HERO SECTION ─────────────────────────────────────────── */}
       <HeroBanner banners={banners} tours={tours} site={dynamicSite} destinationCount={destinationCount} />
 
+      {/* Clear commercial Manali route from the highest-traffic homepage. */}
+      <section aria-label="Compare Manali tour packages" style={{ padding: "30px 20px 12px", background: "#f0fdf4" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexWrap: "wrap", gap: 20, justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ flex: "1 1 320px" }}>
+            <h2 style={{ margin: "0 0 8px", fontSize: "clamp(22px, 3vw, 30px)", color: "#064e3b" }}>Planning a Manali tour package?</h2>
+            <p style={{ margin: 0, color: "#334155", fontSize: 16, lineHeight: 1.65 }}>
+              Compare Manali group tour packages, Delhi departures, trip durations, itineraries, listed prices and inclusions before enquiring.
+            </p>
+          </div>
+          <Link href="/manali-tour-packages" onClick={() => track("manali_package_hub_click", { event_label: "homepage_featured" })} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 48, padding: "10px 24px", borderRadius: 999, background: "#064e3b", color: "#fff", fontWeight: 800, textDecoration: "none", textAlign: "center" }}>
+            Explore Manali tour packages
+          </Link>
+        </div>
+      </section>
+
       {/* ── FILTER BAR ───────────────────────────────────────────── */}
       <div style={{ width: "100%", padding: "0 24px", boxSizing: "border-box" }}>
         <div

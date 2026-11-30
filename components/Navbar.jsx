@@ -25,6 +25,7 @@ export default function Navbar({ site, isSolid = false }) {
   const navLinks = [
     { href: "/", label: "Explore" },
     { href: "/packages", label: "Upcoming Tours" },
+    { href: "/manali-tour-packages", label: "Manali Packages" },
     { href: "/custom-trips", label: "Custom Trips" },
     { href: "/about", label: "About Us" },
     { href: "/blog", label: "Travel Blog" },
