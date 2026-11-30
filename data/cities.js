@@ -3,13 +3,13 @@
 export const CITIES = {
   mumbai: {
     name: "Mumbai",
-    intro: "Planning Manali from Mumbai? Our group trips leave from Delhi, so you fly to Delhi, join the batch and travel on with the group. It keeps the trip cheap, because you only pay for one short flight instead of a whole private package.",
-    reach: "A flight from Mumbai to Delhi takes roughly two hours and runs many times a day. Trains take much longer. Reach Delhi the day before your batch leaves, so a late flight does not make you miss the pickup.",
+    intro: "Planning Manali from Mumbai? Compare our Delhi-departure Manali group itineraries and confirm the pickup before booking your Mumbai–Delhi journey. Flights and trains from Mumbai are separate unless stated in your package quote.",
+    reach: "Mumbai and Delhi are connected by direct flights and trains. Compare routes against your confirmed group pickup time; arriving a day earlier can help protect against travel delays. Confirm the Delhi meeting point and any transfer arrangements with our team before purchasing tickets.",
   },
   pune: {
     name: "Pune",
-    intro: "From Pune, the easiest way to Manali with us is to fly to Delhi and join the group there. You travel with a trip captain and a batch of other travellers, with the stays and road travel from Delhi planned for you.",
-    reach: "A flight from Pune to Delhi takes roughly two hours. Book your flight to land in Delhi the day before the batch leaves, so you start the trip rested.",
+    intro: "Planning a Manali tour from Pune? Our listed group journeys typically begin from Delhi. Review Manali package prices and schedules, then arrange Pune–Delhi travel to match the confirmed pickup. Check individual packages for inclusions and exclusions.",
+    reach: "You can compare flights and trains between Pune and Delhi. Allow for possible delays and confirm your Delhi pickup time before booking onward travel. A day of buffer can be helpful when connecting to a fixed group departure.",
   },
   bangalore: {
     name: "Bangalore",
