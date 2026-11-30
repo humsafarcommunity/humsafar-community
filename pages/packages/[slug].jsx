@@ -218,7 +218,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
                 Delhi to Manali Tour Package: 6 Days / 5 Nights
               </h2>
               <p style={{ color: "#334155", lineHeight: 1.65, margin: "0 0 12px" }}>
-                Planning a Manali trip from Delhi? Compare this package's day-by-day itinerary,
+                Planning a Manali trip from Delhi? Compare this package&apos;s day-by-day itinerary,
                 pickup details, accommodation and exclusions below. The price shown is per person
                 and can change with room sharing and group size. Confirm your preferred departure
                 and final inclusions with our team before making any payment.
