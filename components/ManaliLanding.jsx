@@ -18,6 +18,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   const c = city ? CITIES[city] : null;
   const path = c ? `/manali-tour-packages/${city}` : "/manali-tour-packages";
   const from = c ? ` from ${c.name}` : "";
+  const isBangalore = city === "bangalore";
   const message = `Hi Humsafar! I want to know about Manali tour packages${from}.`;
 
   const faqs = [
@@ -60,9 +61,11 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   return (
     <>
       <SEOHead
-        title={`Manali Tour Packages${from} | Prices, Dates & Itineraries | Humsafar`}
+        title={isBangalore ? "Manali Tour Packages from Bangalore | Delhi Pickup & Prices" : `Manali Tour Packages${from} | Prices, Dates & Itineraries | Humsafar`}
         description={
-          c
+          isBangalore
+            ? "Compare Manali tour packages from Bangalore via Delhi. Explore group itineraries, prices, inclusions and pickup details. Flights to Delhi are separate unless stated." 
+            : c
             ? `Manali group tour packages${from}: fly to Delhi, join a weekly batch and travel with a trip captain. Compare itineraries, prices and dates.`
             : "Compare Manali tour packages, trip prices, itineraries and departure dates. Explore group trips from Delhi and Gwalior and enquire with Humsafar Community."
         }
@@ -115,6 +118,20 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
                 </Link>
               ))}
             </div>
+          </section>
+        )}
+
+        {isBangalore && (
+          <section aria-label="Bangalore to Manali group travel plan" style={{ ...section, paddingTop: 56 }}>
+            <h2 style={h2}>How to book a Manali trip from Bangalore</h2>
+            <p style={p}>Humsafar group tours depart from Delhi rather than Bangalore. Plan your own travel to the confirmed Delhi pickup point, then join the Manali itinerary shown in your chosen package.</p>
+            <ol style={{ color: "#334155", fontSize: 16, lineHeight: 1.9, paddingLeft: 24, marginBottom: 16 }}>
+              <li>Compare the listed Manali packages, duration, accommodation and inclusions.</li>
+              <li>Ask our team to confirm the Delhi pickup location and departure date for your batch.</li>
+              <li>Arrange Bangalore-to-Delhi flights or trains separately; confirm whether any transfers are included before paying.</li>
+            </ol>
+            <p style={p}>A displayed package price does not automatically include flights from Bangalore. Request an individual quote if you need help planning the complete journey.</p>
+            <Link href="#callback" onClick={() => track("city_quote_intent", { event_label: "bangalore" })} style={{ ...btn, color: "#fff", background: "#064e3b" }}>Ask for a Bangalore–Manali quote</Link>
           </section>
         )}
 
