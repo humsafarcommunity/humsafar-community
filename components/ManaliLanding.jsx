@@ -19,6 +19,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   const path = c ? `/manali-tour-packages/${city}` : "/manali-tour-packages";
   const from = c ? ` from ${c.name}` : "";
   const isBangalore = city === "bangalore";
+  const isMumbaiOrPune = city === "mumbai" || city === "pune";
   const message = `Hi Humsafar! I want to know about Manali tour packages${from}.`;
 
   const faqs = [
@@ -61,10 +62,12 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   return (
     <>
       <SEOHead
-        title={isBangalore ? "Manali Tour Packages from Bangalore | Delhi Pickup & Prices" : `Manali Tour Packages${from} | Prices, Dates & Itineraries | Humsafar`}
+        title={isBangalore ? "Manali Tour Packages from Bangalore | Delhi Pickup & Prices" : isMumbaiOrPune ? `Manali Tour Packages from ${c.name} | Join from Delhi` : `Manali Tour Packages${from} | Prices, Dates & Itineraries | Humsafar`}
         description={
           isBangalore
             ? "Compare Manali tour packages from Bangalore via Delhi. Explore group itineraries, prices, inclusions and pickup details. Flights to Delhi are separate unless stated." 
+            : isMumbaiOrPune
+            ? `Compare Manali group tour packages from ${c.name} via Delhi. Review available itineraries, Delhi pickup details, per-person prices and exclusions. Travel to Delhi is separate.`
             : c
             ? `Manali group tour packages${from}: fly to Delhi, join a weekly batch and travel with a trip captain. Compare itineraries, prices and dates.`
             : "Compare Manali tour packages, trip prices, itineraries and departure dates. Explore group trips from Delhi and Gwalior and enquire with Humsafar Community."
@@ -118,6 +121,28 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
                 </Link>
               ))}
             </div>
+          </section>
+        )}
+
+        {isMumbaiOrPune && (
+          <section aria-label={`${c.name} to Manali travel and booking guide`} style={{ ...section, paddingTop: 56 }}>
+            <h2 style={h2}>Planning a Manali tour package from {c.name}?</h2>
+            <p style={p}>
+              The Manali group packages shown here generally start from Delhi, not {c.name}.
+              Compare the day-by-day itineraries and inclusions first, and confirm your
+              Delhi pickup point and departure time before booking travel from {c.name}.
+            </p>
+            <h3 style={{ fontSize: 20, color: "#0e1117", margin: "18px 0 10px" }}>Your {c.name} to Manali travel checklist</h3>
+            <ol style={{ color: "#334155", fontSize: 16, lineHeight: 1.85, paddingLeft: 24 }}>
+              <li>Choose a listed Manali package and check its duration, room-sharing options, inclusions and exclusions.</li>
+              <li>Confirm the Delhi pickup location, exact departure time and any transfer arrangements with Humsafar Community.</li>
+              <li>Compare suitable flights or trains from {c.name} to Delhi. Your travel to Delhi is separate unless your quoted package explicitly includes it.</li>
+              <li>Check the return arrival in Delhi before booking the journey back to {c.name}.</li>
+            </ol>
+            <p style={p}>The advertised package price is not automatically an all-inclusive {c.name}–Manali price. Request a quote with your travel month, group size and preferred pickup to confirm the total.</p>
+            <Link href="#callback" onClick={() => track("city_quote_intent", { event_label: city })} style={{ ...btn, background: "#064e3b", color: "#fff" }}>
+              Request a {c.name} to Manali quote
+            </Link>
           </section>
         )}
 
