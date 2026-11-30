@@ -18,7 +18,11 @@ module.exports = {
     "/404",
     "/500",
     "/search",
+    "/search/*",
     "/crm",
+    "/crm/*",
+    "/private",
+    "/private/*",
   ],
 
   // Custom priorities for different page types
@@ -35,6 +39,12 @@ module.exports = {
     // Manali landing page — the main keyword page
     if (/^\/(manali|spiti|kasol|jibhi)-tour-packages$/.test(path)) {
       return { loc: path, changefreq: "weekly", priority: 0.95 };
+    }
+
+    // Existing city-specific Manali landing pages. Keep each discoverable
+    // in the XML sitemap; sitemap priority is not a Google ranking signal.
+    if (/^\/manali-tour-packages\/(mumbai|pune|bangalore|hyderabad|ahmedabad|gwalior)$/.test(path)) {
+      return { loc: path, changefreq: "weekly", priority: 0.8 };
     }
 
     // Tour package pages — very high priority
