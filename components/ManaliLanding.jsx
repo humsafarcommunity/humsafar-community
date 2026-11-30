@@ -113,6 +113,58 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
           )}
         </section>
 
+        {!c && tours.length > 0 && (
+          <section aria-label="Manali package comparison table" style={{ ...section, paddingTop: 48 }}>
+            <h2 style={h2}>Manali tour package price and itinerary comparison</h2>
+            <p style={{ ...p, maxWidth: 940 }}>
+              Compare the listed Manali trips side by side before choosing your itinerary.
+              Prices are per person where supplied and may vary by room sharing,
+              departure date and package inclusions. Open each package for the
+              detailed itinerary and final booking terms.
+            </p>
+            <div style={{ overflowX: "auto", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16 }}>
+              <table style={{ borderCollapse: "collapse", width: "100%", minWidth: 620, textAlign: "left" }}>
+                <caption style={{ textAlign: "left", padding: "16px 20px", fontWeight: 700, color: "#0f172a" }}>
+                  Listed Manali packages: duration, starting price and departure pattern
+                </caption>
+                <thead style={{ background: "#ecfdf5", color: "#064e3b" }}>
+                  <tr>
+                    {["Tour package", "Duration", "Price per person", "Departure day", "Details"].map((label) => (
+                      <th key={label} scope="col" style={{ padding: "14px 18px", borderBottom: "1px solid #cbd5e1", fontSize: 14 }}>{label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tours.map((tour) => {
+                    const day = String(tour.departureDay || "").toLowerCase();
+                    const departureLabel = day === "friday" ? "Friday" : day === "saturday" ? "Saturday" : day === "both" ? "Friday / Saturday" : "Confirm date";
+                    return (
+                      <tr key={tour._id || tour.slug}>
+                        <th scope="row" style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#0f172a", fontSize: 14, fontWeight: 700 }}>{tour.title}</th>
+                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14 }}>{tour.duration || "See itinerary"}</td>
+                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14, whiteSpace: "nowrap" }}>
+                          {Number(tour.price) > 0 ? `From ₹${Number(tour.price).toLocaleString("en-IN")}` : "Request quote"}
+                        </td>
+                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14, whiteSpace: "nowrap" }}>{departureLabel}</td>
+                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", whiteSpace: "nowrap" }}>
+                          <Link href={`/packages/${tour.slug}`} style={{ color: "#047857", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>
+                            View itinerary
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p style={{ ...p, fontSize: 14, marginTop: 12 }}>
+              The departure day indicates a usual schedule where it is provided,
+              not a seat-availability guarantee. Confirm your preferred batch
+              and latest total price before booking.
+            </p>
+          </section>
+        )}
+
         {themes.length > 0 && (
           <section aria-label="Popular Manali trips" style={{ ...section, paddingTop: 48 }}>
             <h2 style={h2}>Popular Manali trips</h2>
