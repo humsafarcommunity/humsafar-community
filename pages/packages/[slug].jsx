@@ -37,6 +37,7 @@ import {
 
 export default function TourDetailPage({ tour, relatedTours, guides = [], reviews = [], site: freshSite }) {
   // Trips to a place with its own keyword page link back up to that page
+  const isDelhiManaliPackage = tour?.slug === "best-manali-tour-packages-from-delhi-6-days-5-nights";
   const hubText = `${tour?.title || ""} ${tour?.slug || ""} ${tour?.location || ""}`.toLowerCase();
   const hubSlug = ["manali", "spiti", "kasol", "jibhi"].find((k) => hubText.includes(k));
   const hubPlace = hubSlug ? { slug: hubSlug, name: hubSlug[0].toUpperCase() + hubSlug.slice(1) } : null;
@@ -210,6 +211,30 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
           </section>
         </div>
 
+        {isDelhiManaliPackage && (
+          <section aria-label="Delhi to Manali tour package details" style={{ maxWidth: 1100, margin: "20px auto 12px", padding: "0 24px" }}>
+            <div style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: 18, padding: "20px 22px" }}>
+              <h2 style={{ fontSize: "clamp(20px, 3vw, 25px)", color: "#064e3b", margin: "0 0 10px" }}>
+                Delhi to Manali Tour Package: 6 Days / 5 Nights
+              </h2>
+              <p style={{ color: "#334155", lineHeight: 1.65, margin: "0 0 12px" }}>
+                Planning a Manali trip from Delhi? Compare this package's day-by-day itinerary,
+                pickup details, accommodation and exclusions below. The price shown is per person
+                and can change with room sharing and group size. Confirm your preferred departure
+                and final inclusions with our team before making any payment.
+              </p>
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                <a href="#callback" onClick={() => track("package_callback_intent", { event_label: tour.slug })} style={{ display: "inline-flex", padding: "12px 18px", background: "#064e3b", borderRadius: 999, color: "#fff", fontWeight: 800, textDecoration: "none" }}>
+                  Get a Delhi–Manali trip quote
+                </a>
+                <Link href="/manali-tour-packages" onClick={() => track("manali_hub_click", { event_label: tour.slug })} style={{ color: "#065f46", fontWeight: 700, textDecoration: "underline" }}>
+                  Compare all Manali packages
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
+
         {tabs.length > 1 && <TabsBar tabs={tabs} />}
 
         {/* Main content */}
@@ -280,7 +305,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
                 </section>
               )}
 
-              <LeadForm site={dynamicSite} source={`/packages/${tour.slug}`} trip={tour.title} title="Not ready to book? Get a callback" />
+              <div id="callback"><LeadForm site={dynamicSite} source={`/packages/${tour.slug}`} trip={tour.title} title="Not ready to book? Get a callback" /></div>
 
               {reviews.length > 0 && <ReviewsSection reviews={reviews} reviewsUrl={dynamicSite.googleReviewsUrl} tourSlug={tour.slug} />}
 
