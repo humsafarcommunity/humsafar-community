@@ -27,7 +27,13 @@ export default function LeadForm({ site, source, trip, title = "Get a callback",
       return;
     }
     setStatus("sending");
-    const payload = { ...f, phone: digits, trip: trip || "", page: source || "" };
+    let attribution = {};
+    try {
+      attribution = JSON.parse(window.sessionStorage.getItem("hc_first_touch_v1") || "{}") || {};
+    } catch (e) {
+      // Keep enquiry submission working even if browser storage is unavailable.
+    }
+    const payload = { ...f, ...attribution, phone: digits, trip: trip || "", page: source || "" };
     let wasStored = false;
     try {
       const response = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });

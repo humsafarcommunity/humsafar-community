@@ -37,6 +37,11 @@ export default async function handler(req, res) {
     people: clean(b.people, 10),
     trip: clean(b.trip, 160),
     page: clean(b.page, 200),
+    landingPage: clean(b.landingPage, 200),
+    referrerHost: clean(b.referrerHost, 120),
+    utmSource: clean(b.utmSource, 80),
+    utmMedium: clean(b.utmMedium, 80),
+    utmCampaign: clean(b.utmCampaign, 120),
     status: "new",
     createdAt: new Date().toISOString(),
   };
