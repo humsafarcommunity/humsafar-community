@@ -38,6 +38,7 @@ import {
 export default function TourDetailPage({ tour, relatedTours, guides = [], reviews = [], site: freshSite }) {
   // Trips to a place with its own keyword page link back up to that page
   const isDelhiManaliPackage = tour?.slug === "best-manali-tour-packages-from-delhi-6-days-5-nights";
+  const isManaliHoneymoonPackage = tour?.slug === "manali-honeymoon-package";
   const hubText = `${tour?.title || ""} ${tour?.slug || ""} ${tour?.location || ""}`.toLowerCase();
   const hubSlug = ["manali", "spiti", "kasol", "jibhi"].find((k) => hubText.includes(k));
   const hubPlace = hubSlug ? { slug: hubSlug, name: hubSlug[0].toUpperCase() + hubSlug.slice(1) } : null;
@@ -229,6 +230,38 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
                 </a>
                 <Link href="/manali-tour-packages" onClick={() => track("manali_hub_click", { event_label: tour.slug })} style={{ color: "#065f46", fontWeight: 700, textDecoration: "underline" }}>
                   Compare all Manali packages
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {isManaliHoneymoonPackage && (
+          <section aria-label="Manali honeymoon package planning guide" style={{ maxWidth: 1100, margin: "20px auto 18px", padding: "0 24px" }}>
+            <div style={{ background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 18, padding: "22px 24px" }}>
+              <h2 style={{ fontSize: "clamp(20px, 3vw, 25px)", color: "#7c2d12", margin: "0 0 12px" }}>
+                Manali Honeymoon Package: Itinerary, Stay &amp; Couple Trip Quote
+              </h2>
+              <p style={{ color: "#334155", lineHeight: 1.7, margin: "0 0 12px" }}>
+                Planning a honeymoon in Manali? Review this package&apos;s actual itinerary,
+                accommodation, trip duration and included sightseeing below. Before
+                booking, confirm whether the quoted price covers a private room,
+                transport, meals, activities and your preferred departure.
+              </p>
+              <h3 style={{ fontSize: 18, margin: "14px 0 8px", color: "#7c2d12" }}>Looking for a 7-day Manali honeymoon itinerary?</h3>
+              <p style={{ color: "#334155", lineHeight: 1.7, margin: "0 0 14px" }}>
+                Seven-day plans can allow extra time to explore Manali and nearby
+                valleys, but this listing&apos;s exact duration and sightseeing are
+                determined by the itinerary displayed below. Ask our team whether
+                a customised seven-day couple trip is available; it is not
+                automatically included in the advertised package.
+              </p>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 15 }}>
+                <a href="#callback" onClick={() => track("honeymoon_quote_intent", { event_label: tour.slug })} style={{ display: "inline-flex", minHeight: 45, alignItems: "center", justifyContent: "center", background: "#9a3412", borderRadius: 999, color: "#fff", fontWeight: 800, textDecoration: "none", padding: "10px 20px" }}>
+                  Request a Manali couple trip quote
+                </a>
+                <Link href="/manali-tour-packages" style={{ color: "#7c2d12", fontWeight: 700, textDecoration: "underline" }}>
+                  Compare other Manali packages
                 </Link>
               </div>
             </div>
