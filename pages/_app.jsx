@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import Script from "next/script";
 import "../styles/globals.css";
 
 // Google Analytics helper
@@ -100,6 +101,15 @@ export default function App({ Component, pageProps }) {
           opacity: progress === 100 ? 0 : 1,
           pointerEvents: "none"
         }} />
+      )}
+      {/* Keep the inline dataLayer/gtag queue in _document; load the large
+          GA4 library only after the initial page load and idle period. */}
+      {GA_ID && (
+        <Script
+          id="ga4-library"
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+          strategy="lazyOnload"
+        />
       )}
       <Component {...pageProps} />
     </>
