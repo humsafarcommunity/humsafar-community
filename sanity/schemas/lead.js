@@ -1,4 +1,4 @@
-// Enquiries from the callback form. Created by the website; you only change the status.
+// Callback enquiries created by the website. Editors can update status and qualify each lead after review.
 export default {
   name: 'lead',
   title: 'Lead',
@@ -14,7 +14,28 @@ export default {
     { name: 'travelMonth', title: 'Month', type: 'string' },
     { name: 'people', title: 'People', type: 'string' },
     { name: 'trip', title: 'Trip', type: 'string' },
-    { name: 'page', title: 'Page they came from', type: 'string' },
+    { name: 'page', title: 'Form submission page', type: 'string' },
+    { name: 'landingPage', title: 'First landing page', type: 'string', readOnly: true },
+    { name: 'referrerHost', title: 'Referring website hostname', type: 'string', readOnly: true },
+    { name: 'utmSource', title: 'UTM source', type: 'string', readOnly: true },
+    { name: 'utmMedium', title: 'UTM medium', type: 'string', readOnly: true },
+    { name: 'utmCampaign', title: 'UTM campaign', type: 'string', readOnly: true },
+    {
+      name: 'qualification',
+      title: 'Lead qualification',
+      type: 'string',
+      description: 'Set after verifying destination, valid contact, travel timing and duplicate/test status. A submitted callback form is not automatically qualified.',
+      options: { list: [
+        { title: 'Pending review', value: 'pending' },
+        { title: 'Qualified', value: 'qualified' },
+        { title: 'Not qualified', value: 'unqualified' },
+        { title: 'Test / duplicate', value: 'excluded' },
+      ], layout: 'radio' },
+      initialValue: 'pending',
+    },
+    { name: 'qualificationNotes', title: 'Qualification notes (no sensitive data)', type: 'text', rows: 3 },
+    { name: 'qualifiedAt', title: 'Qualification date', type: 'datetime', description: 'Manually set when this enquiry was verified as qualified.' },
+    { name: 'bookingReference', title: 'Booking reference', type: 'string', description: 'Optional internal booking ID; only enter once booking is confirmed.' },
     {
       name: 'status',
       title: 'Status',
