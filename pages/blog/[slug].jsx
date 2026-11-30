@@ -64,6 +64,15 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   // This high-impression Sissu guide is part of the Manali trip-planning journey.
   // Give readers one relevant, clearly labeled path to the commercial Manali hub.
   const isSissuGuide = blog.slug === "atal-tunnel-and-sissu-day-trip-from-manali-complete-guide";
+  // This guide attracts meaningful Search Console impressions for Manali–Sissu
+  // distance searches, but its CTR is low. Use a clear, search-intent-matched
+  // snippet for this article only; other CMS blog metadata stays unchanged.
+  const searchTitle = isSissuGuide
+    ? "Manali to Sissu Distance & Atal Tunnel Day Trip Guide"
+    : (blog.seoTitle || blog.title);
+  const searchDescription = isSissuGuide
+    ? "Plan the Manali to Sissu drive via Atal Tunnel. Explore route guidance, sightseeing stops, seasonal road access and practical day-trip tips."
+    : (blog.seoDesc || blog.excerpt);
   // Distinguish informational Manali cost/itinerary guides from the actual bookable
   // package collection. GSC shows these older guides earning package-related
   // impressions; a direct contextual link helps both readers and crawlers.
@@ -135,8 +144,8 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   return (
     <>
       <SEOHead
-        title={blog.seoTitle || blog.title}
-        description={blog.seoDesc || blog.excerpt}
+        title={searchTitle}
+        description={searchDescription}
         keywords={blog.keywords}
         image={blog.coverImage}
         url={`/blog/${blog.slug}`}
@@ -171,6 +180,18 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
 
         {/* ---------- Intro, photo tiles, things to do + "why Humsafar" card ---------- */}
         <div className="bg-wrap">
+          {isSissuGuide && (
+            <section aria-label="Manali to Sissu route at a glance" style={{ background: "#fff", border: "1px solid #cbd5e1", padding: "18px 22px", borderRadius: 16, margin: "16px 0 22px" }}>
+              <h2 style={{ color: "#0f172a", fontSize: 21, margin: "0 0 8px" }}>Manali to Sissu: route at a glance</h2>
+              <p style={{ color: "#334155", lineHeight: 1.7, margin: 0 }}>
+                The usual road route from Manali to Sissu travels toward Solang Valley
+                and through the Atal Tunnel to the Lahaul side. Your travel time can
+                vary significantly with traffic, snowfall and road restrictions.
+                Check current road access locally before leaving, especially in winter.
+                Use the full guide below to plan sightseeing stops and a realistic return.
+              </p>
+            </section>
+          )}
           {isSissuGuide && (
             <aside aria-label="Plan a Manali and Sissu trip" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "18px 22px", borderRadius: 16, margin: "16px 0 24px" }}>
               <h2 style={{ color: "#064e3b", fontSize: 21, marginBottom: 7 }}>Visiting Sissu from Manali?</h2>
