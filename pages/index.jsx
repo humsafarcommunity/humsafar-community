@@ -9,7 +9,7 @@ import TourCard from "../components/TourCard";
 import Navbar from "../components/Navbar";
 import BlogCard from "../components/BlogCard";
 import FAQAccordion from "../components/FAQAccordion";
-import VideoCarousel from "../components/VideoCarousel";
+import DeferredVideoCarousel from "../components/DeferredVideoCarousel";
 import ReviewsSection from "../components/ReviewsSection";
 import Footer from "../components/Footer";
 import MobileCtaBar from "../components/MobileCtaBar";
@@ -519,7 +519,7 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
             <ReviewsSection reviews={reviews} reviewsUrl={dynamicSite.googleReviewsUrl} />
           </section>
         )}
-        <VideoCarousel videos={videos} eyebrow={dynamicSite.videosEyebrow} title={dynamicSite.videosTitle} />
+        <DeferredVideoCarousel videos={videos} eyebrow={dynamicSite.videosEyebrow} title={dynamicSite.videosTitle} />
 
         {/* ── AEO SECTION: Direct answers for voice search ──────── */}
         <section
