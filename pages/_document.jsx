@@ -62,7 +62,7 @@ export default function Document() {
           data-speakable-css-selector=".speakable"
         />
 
-        {/* Google Analytics 4 — Replace G-XXXXXXXXXX */}
+        {/* Google Analytics 4: initialize the direct measurement stream once. Key events are configured in GA4 Admin, not by an obsolete custom_map. */}
         {process.env.NEXT_PUBLIC_GA_ID && (
           <>
             <script
@@ -78,10 +78,6 @@ export default function Document() {
                   gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
                     page_path: window.location.pathname,
                     send_page_view: true
-                  });
-                  // Track WhatsApp clicks as conversions
-                  gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', {
-                    custom_map: { dimension1: 'whatsapp_click' }
                   });
                 `,
               }}
