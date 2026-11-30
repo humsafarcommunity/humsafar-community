@@ -16,6 +16,28 @@ export default function App({ Component, pageProps }) {
   const [progress, setProgress] = useState(0);
   const [active, setActive] = useState(false);
 
+  // Retain only non-personal first-touch attribution for this browser tab.
+  // This survives navigation to a package page without using cookies or full referrer URLs.
+  useEffect(() => {
+    try {
+      const key = "hc_first_touch_v1";
+      if (window.sessionStorage.getItem(key)) return;
+      const params = new URLSearchParams(window.location.search);
+      let referrerHost = "";
+      try { referrerHost = new URL(document.referrer).hostname; } catch (e) {}
+      const attribution = {
+        landingPage: window.location.pathname.slice(0, 200),
+        referrerHost: referrerHost.slice(0, 120),
+        utmSource: (params.get("utm_source") || "").slice(0, 80),
+        utmMedium: (params.get("utm_medium") || "").slice(0, 80),
+        utmCampaign: (params.get("utm_campaign") || "").slice(0, 120)
+      };
+      window.sessionStorage.setItem(key, JSON.stringify(attribution));
+    } catch (e) {
+      // Visitors blocking browser storage can still submit an enquiry.
+    }
+  }, []);
+
   // SXO: Track page views for analytics
   useEffect(() => {
     const handleRouteChange = (url) => pageview(url);
