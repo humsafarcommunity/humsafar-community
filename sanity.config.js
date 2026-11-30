@@ -56,7 +56,27 @@ export default defineConfig({
             S.documentTypeListItem('banner').title('Hero Banners'),
             S.documentTypeListItem('destination').title('Destination Cards'),
             S.divider(),
-            S.documentTypeListItem('lead').title('Leads (callback requests)'),
+            S.listItem()
+              .title('Qualified organic Manali leads')
+              .id('qualified-organic-manali-leads')
+              .child(
+                S.documentList()
+                  .title('Qualified organic Manali leads')
+                  .schemaType('lead')
+                  .filter('_type == "lead" && qualification == "qualified" && acquisitionChannel == "organic" && (trip match "*manali*" || page match "*manali*" || landingPage match "*manali*" || destination match "*manali*")')
+                  .defaultOrdering([{ field: 'qualifiedAt', direction: 'desc' }])
+              ),
+            S.listItem()
+              .title('Leads awaiting qualification')
+              .id('leads-awaiting-qualification')
+              .child(
+                S.documentList()
+                  .title('Leads awaiting qualification')
+                  .schemaType('lead')
+                  .filter('_type == "lead" && (!defined(qualification) || qualification == "pending")')
+                  .defaultOrdering([{ field: 'createdAt', direction: 'desc' }])
+              ),
+            S.documentTypeListItem('lead').title('All leads (callback requests)'),
             S.documentTypeListItem('review').title('Reviews'),
             S.documentTypeListItem('video').title('Videos (homepage)'),
           ]),
