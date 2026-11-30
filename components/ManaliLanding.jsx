@@ -60,13 +60,13 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   return (
     <>
       <SEOHead
-        title={`Manali Tour Packages${from} 2026 | Humsafar Community`}
+        title={`Manali Tour Packages${from} | Prices, Dates & Itineraries | Humsafar`}
         description={
           c
             ? `Manali group tour packages${from}: fly to Delhi, join a weekly batch and travel with a trip captain. Compare itineraries, prices and dates.`
-            : "Book Manali group tour packages with weekly departures from Delhi and Gwalior and experienced trip captains. Compare itineraries, prices and dates."
+            : "Compare Manali tour packages, trip prices, itineraries and departure dates. Explore group trips from Delhi and Gwalior and enquire with Humsafar Community."
         }
-        keywords={`Manali tour packages${from}, Manali group tour${from}, Manali tour package 2026`}
+        keywords={`Manali tour packages${from}, Manali group tour${from}, Manali trip package prices, Manali itinerary`}
         url={path}
         schemas={schemas}
         breadcrumbs={crumbs}
@@ -78,19 +78,21 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
       <main style={{ background: "#f8fafc", paddingBottom: 72 }}>
         <section style={{ background: "#064e3b", color: "#fff", padding: "120px 0 56px", borderRadius: "0 0 32px 32px" }}>
           <div style={section}>
-            <h1 style={{ color: "#fff", fontSize: "clamp(30px, 7vw, 54px)", marginBottom: 16 }}>Manali Tour Packages{from} 2026</h1>
+            <h1 style={{ color: "#fff", fontSize: "clamp(30px, 7vw, 54px)", marginBottom: 16 }}>Manali Tour Packages{from}: Prices, Itineraries & Dates</h1>
             <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.7, color: "rgba(255,255,255,0.92)", maxWidth: 680, marginBottom: 28 }}>
-              {c ? c.intro : "Humsafar Community runs group Manali tours with weekly departures from Delhi and Gwalior. Pick a trip, choose your date and book on WhatsApp."}
+              {c ? c.intro : `Compare Manali group trip itineraries, inclusions and departure options from Delhi and Gwalior. ${minPrice ? `Listed packages start from ₹${Number(minPrice).toLocaleString("en-IN")} per person; check each package for current availability and total inclusions.` : "View package prices and available departures below."} Request a callback or ask for a quote before booking.`}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-              <a href="#callback" style={{ ...btn, background: "#fff", color: "#064e3b" }}>Get a callback</a>
+              <a href="#packages" style={{ ...btn, background: "#fff", color: "#064e3b" }}>Compare packages & prices</a>
+              <a href="#callback" style={{ ...btn, background: "#d1fae5", color: "#064e3b" }}>Get a callback</a>
               <a href={waLink(site, message, path)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { event_label: path })} style={{ ...btn, background: "#047857", color: "#fff" }}>Book on WhatsApp</a>
             </div>
           </div>
         </section>
 
         <section id="packages" style={{ ...section, paddingTop: 48 }}>
-          <h2 style={h2}>Manali group trips</h2>
+          <h2 style={h2}>Compare Manali tour packages, prices and itineraries</h2>
+          <p style={{ ...p, maxWidth: 900 }}>Choose a Manali trip by duration, inclusions and pickup city. Each package shows its advertised price; check the details for dates, room sharing and any exclusions before enquiring.</p>
           {tours.length > 0 ? (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: 24 }}>
               {tours.map((t) => <TourCard key={t._id || t.slug} tour={t} />)}
