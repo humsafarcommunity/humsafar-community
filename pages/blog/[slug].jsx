@@ -64,6 +64,25 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   // This high-impression Sissu guide is part of the Manali trip-planning journey.
   // Give readers one relevant, clearly labeled path to the commercial Manali hub.
   const isSissuGuide = blog.slug === "atal-tunnel-and-sissu-day-trip-from-manali-complete-guide";
+  // Related articles with overlapping search intent: link readers to the fuller
+  // topical guide without changing canonicals or redirecting unreviewed CMS content.
+  const companionGuide = {
+    "manali-to-sissu-day-trip-guide": {
+      href: "/blog/atal-tunnel-and-sissu-day-trip-from-manali-complete-guide",
+      label: "Full Atal Tunnel and Sissu day-trip guide",
+      note: "For the Atal Tunnel route, stop planning and a complete Sissu day trip, see our detailed guide."
+    },
+    "hidimba-temple-manali-history-timings-and-visiting-tips": {
+      href: "/blog/hadimba-devi-temple-manali-history-timings-and-visitor-guide",
+      label: "Hadimba Temple history and visitor guide",
+      note: "Read the companion guide for temple history, visitor tips and practical planning."
+    },
+    "manali-in-winter-2026-snow-temperature-and-complete-packing-guide": {
+      href: "/blog/manali-in-winter-dec-feb-snow-temperature-and-what-to-pack",
+      label: "Manali winter travel and packing guide",
+      note: "For a winter planning overview covering December to February, see our seasonal guide."
+    }
+  }[blog.slug];
   const travellers = figure(dynamicSite.totalTravelers);
   const rating = figure(dynamicSite.ratingValue, true);
   const stats = [
@@ -154,6 +173,12 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               <Link href="/manali-tour-packages" onClick={() => track("manali_package_hub_click", { event_label: "sissu_guide_intro" })} style={{ color: "#065f46", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>
                 Compare Manali packages, prices and dates →
               </Link>
+            </aside>
+          )}
+          {companionGuide && (
+            <aside aria-label="Related in-depth travel guide" style={{ background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 14, padding: "16px 20px", marginBottom: 20 }}>
+              <p style={{ margin: "0 0 8px", color: "#334155", lineHeight: 1.6 }}>{companionGuide.note}</p>
+              <Link href={companionGuide.href} style={{ color: "#065f46", textDecoration: "underline", textUnderlineOffset: 3, fontWeight: 700 }}>{companionGuide.label} →</Link>
             </aside>
           )}
           <TripCta variant="strip" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />
