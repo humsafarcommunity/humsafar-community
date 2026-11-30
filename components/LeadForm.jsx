@@ -12,6 +12,7 @@ export default function LeadForm({ site, source, trip, title = "Get a callback",
   const [status, setStatus] = useState("idle"); // idle | sending | done
   const [error, setError] = useState("");
   const [summary, setSummary] = useState(null);
+  const [saved, setSaved] = useState(false);
 
   const field = { width: "100%", minHeight: 48, padding: "0 14px", borderRadius: 14, border: "1.5px solid #cbd5e1", background: "#fff", fontSize: 16, fontFamily: "var(--sans)", color: "#0f172a", boxSizing: "border-box" };
   const label = { display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 };
@@ -27,12 +28,20 @@ export default function LeadForm({ site, source, trip, title = "Get a callback",
     }
     setStatus("sending");
     const payload = { ...f, phone: digits, trip: trip || "", page: source || "" };
+    let wasStored = false;
     try {
-      await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const response = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const result = await response.json();
+      wasStored = response.ok && result.ok === true && result.stored === true;
     } catch (err) {
-      /* the WhatsApp step below still reaches us */
+      // If saving fails, the visitor can still send their enquiry through WhatsApp.
     }
-    track("generate_lead", { event_label: source || "", value: 1 });
+    if (wasStored) {
+      track("generate_lead", { event_label: source || "", lead_source: "callback_form", value: 1 });
+    } else {
+      track("lead_save_failed", { event_label: source || "" });
+    }
+    setSaved(wasStored);
     setSummary(payload);
     setStatus("done");
   }
@@ -41,8 +50,8 @@ export default function LeadForm({ site, source, trip, title = "Get a callback",
     const text = `Hi Humsafar! I am ${summary.name}.\nI want to know about ${trip || "your trips"}.\n👥 People: ${summary.people || "-"}\n📅 Month: ${summary.travelMonth || "-"}\n🏙️ Travelling from: ${summary.fromCity || "-"}\n📞 ${summary.phone}`;
     return (
       <div role="status" style={{ background: "#f0fdf4", border: "2px solid #064e3b", borderRadius: 28, padding: "28px 24px", textAlign: "center" }}>
-        <h3 style={{ fontSize: 22, color: "#064e3b", marginBottom: 8 }}>Thank you, {summary.name}</h3>
-        <p style={{ color: "#334155", lineHeight: 1.7, marginBottom: 18 }}>We have your number. To get the fastest reply, send us this message on WhatsApp.</p>
+        <h3 style={{ fontSize: 22, color: "#064e3b", marginBottom: 8 }}>{saved ? `Thank you, ${summary.name}` : `One more step, ${summary.name}`}</h3>
+        <p style={{ color: "#334155", lineHeight: 1.7, marginBottom: 18 }}>{saved ? "Your enquiry was saved. For the fastest reply, you can also send these details on WhatsApp." : "Your enquiry was not saved yet. Please tap below and send the prefilled message on WhatsApp so our team receives it."}</p>
         <a
           href={waLink(site, text, source)}
           target="_blank"
