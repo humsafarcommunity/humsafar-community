@@ -61,6 +61,9 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   const trip = relatedTours[0];
   const moreTrips = relatedTours.slice(1);
   const pkgHref = packagesHref(place);
+  // This high-impression Sissu guide is part of the Manali trip-planning journey.
+  // Give readers one relevant, clearly labeled path to the commercial Manali hub.
+  const isSissuGuide = blog.slug === "atal-tunnel-and-sissu-day-trip-from-manali-complete-guide";
   const travellers = figure(dynamicSite.totalTravelers);
   const rating = figure(dynamicSite.ratingValue, true);
   const stats = [
@@ -142,6 +145,17 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
 
         {/* ---------- Intro, photo tiles, things to do + "why Humsafar" card ---------- */}
         <div className="bg-wrap">
+          {isSissuGuide && (
+            <aside aria-label="Plan a Manali and Sissu trip" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "18px 22px", borderRadius: 16, margin: "16px 0 24px" }}>
+              <h2 style={{ color: "#064e3b", fontSize: 21, marginBottom: 7 }}>Visiting Sissu from Manali?</h2>
+              <p style={{ margin: "0 0 12px", lineHeight: 1.6, color: "#334155" }}>
+                Compare Manali itineraries that can include an Atal Tunnel and Sissu day trip. Check the listed package details for inclusions, pickup locations, dates and prices before enquiring.
+              </p>
+              <Link href="/manali-tour-packages" onClick={() => track("manali_package_hub_click", { event_label: "sissu_guide_intro" })} style={{ color: "#065f46", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>
+                Compare Manali packages, prices and dates →
+              </Link>
+            </aside>
+          )}
           <TripCta variant="strip" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />
           <div className="bg-top">
             <div>
