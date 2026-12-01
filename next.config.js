@@ -11,6 +11,9 @@ const nextConfig = {
   // ── SXO: Enable React strict mode (better error detection) ──
   reactStrictMode: true,
 
+  // ── SXO: Inline the critical CSS and load the rest without blocking the first paint ──
+  experimental: { optimizeCss: true },
+
   // ── SEO: Trailing slash consistency (avoids duplicate content) ──
   trailingSlash: false,
 
