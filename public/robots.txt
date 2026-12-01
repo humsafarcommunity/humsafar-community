@@ -66,3 +66,4 @@ Disallow: /search?
 
 # ── SITEMAP LOCATIONS ──────────────────────────────────────────
 Sitemap: https://www.humsafarcommunity.com/sitemap.xml
+Sitemap: https://www.humsafarcommunity.com/sitemap-content.xml

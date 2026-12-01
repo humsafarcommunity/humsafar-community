@@ -23,7 +23,9 @@ export default function SEOHead({
 }) {
   const site = freshSite || SITE;
   const seo = freshSeo || {};
-  const siteUrl = String(site.url || "https://www.humsafarcommunity.com").replace(/\/+$/, "");
+  // Match the permanent non-www -> www redirect in next.config.js.
+  // Canonical URLs must not depend on an outdated site URL in CMS settings.
+  const siteUrl = "https://www.humsafarcommunity.com";
 
   // Resolve relative paths against the canonical site origin. Social crawlers
   // require absolute image URLs, and canonical links must identify one URL.
@@ -57,7 +59,10 @@ export default function SEOHead({
   const metaDescription = tidy(description || seo.seoDescription) || "Explore group tours, Himalayan treks and custom trips across India with Humsafar Community.";
   const metaKeywords = keywords || seo.seoKeywords;
   const fullUrl = absoluteUrl(url || "/");
-  const canonicalUrl = absoluteUrl(canonical || fullUrl);
+  // Canonical URLs are always clean, same-origin, and without query/hash params.
+  // Keep the original pathname, including dynamic blog/package slugs.
+  const requestedCanonical = new URL(absoluteUrl(canonical || url || "/"));
+  const canonicalUrl = new URL(requestedCanonical.pathname, siteUrl).toString();
   const cmsOgImage = seo.ogImage ? urlFor(seo.ogImage) : null;
   const ogImage = absoluteUrl(image || cmsOgImage || site.defaultOGImage, "/og-default.png");
   const favicon = "/favicon.ico";
