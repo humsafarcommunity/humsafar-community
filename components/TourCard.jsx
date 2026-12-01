@@ -132,6 +132,7 @@ export default function TourCard({ tour, site }) {
             src={tour.img || "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200"}
             alt={`${tour.title} — ${tour.location}`}
             fill
+            quality={60}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             style={{ objectFit: "cover" }}
             itemProp="image"

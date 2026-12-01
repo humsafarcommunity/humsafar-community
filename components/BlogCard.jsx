@@ -34,6 +34,7 @@ export default function BlogCard({ blog, site }) {
             src={blog.coverImage}
             alt={blog.title}
             fill
+            quality={60}
             sizes="(max-width: 768px) 100vw, 33vw"
             style={{ objectFit: "cover" }}
             itemProp="image"

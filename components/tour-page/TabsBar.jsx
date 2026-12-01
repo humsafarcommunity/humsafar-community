@@ -8,18 +8,28 @@ export default function TabsBar({ tabs }) {
 
   useEffect(() => {
     const list = ids.split("|").filter(Boolean);
-    const onScroll = () => {
-      let cur = list[0];
-      list.forEach((id) => {
+    let raf = 0;
+    let last = null;
+    const calc = () => {
+      raf = 0;
+      // Read all layout values first, in one pass, so the browser does not re-layout between reads.
+      const tops = list.map((id) => {
         const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 170) cur = id;
+        return el ? el.getBoundingClientRect().top : Infinity;
       });
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = list[list.length - 1];
-      setActive(cur);
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let cur = list[0];
+      tops.forEach((top, i) => { if (top <= 170) cur = list[i]; });
+      if (atBottom) cur = list[list.length - 1];
+      if (cur !== last) { last = cur; setActive(cur); }
     };
-    onScroll();
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(calc); };
+    calc();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [ids]);
 
   useEffect(() => {
