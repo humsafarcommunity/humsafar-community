@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { waLink, track } from "../lib/whatsapp";
+import { MANALI_COUPLE_QUOTE, MANALI_COUPLE_SLUG, MANALI_COUPLE_TOTAL } from "../lib/manaliCouple";
 
 import WhatsAppLogo from "./WhatsAppLogo";
 
@@ -71,7 +72,8 @@ function buildBlurb(tour) {
 export default function TourCard({ tour, site }) {
   if (!tour) return null;
 
-  const departure = tour.departureDay
+  const isManaliCouple = tour.slug === MANALI_COUPLE_SLUG;
+  const departure = !isManaliCouple && tour.departureDay
     ? tour.departureDay === "both"
       ? "Leaves Fri & Sat"
       : tour.departureDay === "friday"
@@ -87,7 +89,8 @@ export default function TourCard({ tour, site }) {
   // Old price: format with Indian commas (it used to print as a bare number like ₹14500)
   const oldNum = Number(String(tour.oldPrice || "").replace(/[^\d.]/g, ""));
   const oldPriceText = oldNum > 0 ? oldNum.toLocaleString("en-IN") : tour.oldPrice;
-  const waMsg = `Hi Humsafar! I'm interested in: ${tour.title} (₹${Number(tour.price).toLocaleString("en-IN")}). Please share dates and details.`;
+  const displayPrice = isManaliCouple ? MANALI_COUPLE_TOTAL : Number(tour.price);
+  const waMsg = isManaliCouple ? MANALI_COUPLE_QUOTE : `Hi Humsafar! I'm interested in: ${tour.title} (₹${displayPrice.toLocaleString("en-IN")}). Please share dates and details.`;
   const href = `/packages/${tour.slug}`;
   const chipStyle = {
     display: "inline-flex",
@@ -306,15 +309,15 @@ export default function TourCard({ tour, site }) {
         >
           <div itemProp="offers" itemScope itemType="https://schema.org/Offer">
             <meta itemProp="priceCurrency" content="INR" />
-            <meta itemProp="price" content={tour.price} />
-            {tour.oldPrice && (
+            <meta itemProp="price" content={displayPrice} />
+            {!isManaliCouple && tour.oldPrice && (
               <div style={{ fontSize: 11.5, color: "rgba(255,235,218,0.8)", textDecoration: "line-through", fontFamily: FONT, lineHeight: 1.1 }}>
                 ₹{oldPriceText}
               </div>
             )}
             <div style={{ fontSize: 24, fontWeight: 800, color: "#fff", fontFamily: FONT, letterSpacing: "-0.02em", lineHeight: 1.15 }}>
-              ₹{Number(tour.price).toLocaleString("en-IN")}{" "}
-              <span style={{ fontSize: 11, fontWeight: 500, color: "rgba(255,235,218,0.85)", letterSpacing: 0 }}>/ person</span>
+              ₹{displayPrice.toLocaleString("en-IN")}{" "}
+              <span style={{ fontSize: 11, fontWeight: 500, color: "rgba(255,235,218,0.85)", letterSpacing: 0 }}>{isManaliCouple ? "for two" : "/ person"}</span>
             </div>
           </div>
           <div className="tc-actions" style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -339,7 +342,7 @@ export default function TourCard({ tour, site }) {
             }}
             aria-label={`View ${tour.title} details`}
           >
-            View &amp; Book →
+            {isManaliCouple ? "View couple package" : "View & Book →"}
           </Link>
             <a
               href={waLink(site, waMsg, `Card: ${tour.slug}`)}

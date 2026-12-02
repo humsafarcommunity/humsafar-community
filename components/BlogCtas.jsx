@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { waLink, track } from "../lib/whatsapp";
+import { MANALI_COUPLE_PRICE, MANALI_COUPLE_QUOTE, MANALI_COUPLE_SLUG } from "../lib/manaliCouple";
 
 import WhatsAppLogo from "./WhatsAppLogo";
 
@@ -40,9 +41,10 @@ export function ReadProgress({ targetId = "guide", slug = "" }) {
 // Compact "trip from this guide" card. variant "strip" sits right under the hero on phones;
 // variant "card" is dropped inside the article.
 export function TripCta({ trip, place, site, slug, variant = "card", fallbackHref = "/packages" }) {
-  const price = trip && Number(trip.price) > 0 ? `From ₹${Number(trip.price).toLocaleString("en-IN")}` : "";
+  const isManaliCouple = trip?.slug === MANALI_COUPLE_SLUG;
+  const price = isManaliCouple ? `${MANALI_COUPLE_PRICE} for two` : trip && Number(trip.price) > 0 ? `From ₹${Number(trip.price).toLocaleString("en-IN")}` : "";
   const meta = [trip?.duration, price].filter(Boolean).join(" · ");
-  const msg = trip
+  const msg = isManaliCouple ? MANALI_COUPLE_QUOTE : trip
     ? `Hi Humsafar! I read your guide and I'm interested in: ${trip.title}${price ? ` (${price})` : ""}. Please share dates and details.`
     : `Hi Humsafar! I read your ${place || "travel"} guide. Please suggest a trip.`;
   const href = trip ? `/packages/${trip.slug}` : fallbackHref;

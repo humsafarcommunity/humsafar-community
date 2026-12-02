@@ -10,7 +10,7 @@ import WhatsAppLogo from "./WhatsAppLogo";
 const MONTHS = ["Not sure yet", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const CITIES = ["Mumbai", "Pune", "Bangalore", "Hyderabad", "Ahmedabad", "Delhi", "Gwalior", "Chennai", "Kolkata", "Jaipur"];
 
-export default function LeadForm({ site, source, trip, title = "Get a callback", intro = "Leave your number and we will message you on WhatsApp with dates, price and seats." }) {
+export default function LeadForm({ site, source, trip, title = "Get a callback", intro = "Leave your number and we will message you on WhatsApp with dates, price and seats.", fixedTravellers, submitLabel = "Request a callback" }) {
   const [status, setStatus] = useState("idle"); // idle | sending | done
   const [error, setError] = useState("");
   const [summary, setSummary] = useState(null);
@@ -33,6 +33,7 @@ export default function LeadForm({ site, source, trip, title = "Get a callback",
     submitted.current = true;
     setStatus("sending");
     const payload = { ...f, ...readFirstTouch(), phone: digits, trip: trip || "", page: source || "" };
+    if (fixedTravellers) payload.people = String(fixedTravellers);
     const wasStored = await submitEnquiry(payload, { label: source || "", source: "callback_form" });
     setSaved(wasStored);
     setSummary(payload);
@@ -88,12 +89,19 @@ export default function LeadForm({ site, source, trip, title = "Get a callback",
             {MONTHS.map((m) => <option key={m}>{m}</option>)}
           </select>
         </div>
-        <div>
-          <label htmlFor="lf-people" style={label}>How many people?</label>
-          <select id="lf-people" name="people" defaultValue="2" style={field}>
-            {["1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"].map((n) => <option key={n}>{n}</option>)}
-          </select>
-        </div>
+        {fixedTravellers ? (
+          <div>
+            <span style={label}>Travellers</span>
+            <p style={{ margin: 0, color: "#334155", fontWeight: 700 }}>{fixedTravellers} travellers</p>
+          </div>
+        ) : (
+          <div>
+            <label htmlFor="lf-people" style={label}>How many people?</label>
+            <select id="lf-people" name="people" defaultValue="2" style={field}>
+              {["1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"].map((n) => <option key={n}>{n}</option>)}
+            </select>
+          </div>
+        )}
       </div>
 
       {error && <p role="alert" style={{ color: "#b91c1c", marginTop: 14, fontWeight: 600 }}>{error}</p>}
@@ -103,7 +111,7 @@ export default function LeadForm({ site, source, trip, title = "Get a callback",
         disabled={status === "sending"}
         style={{ marginTop: 20, width: "100%", minHeight: 54, borderRadius: 999, border: "none", background: "#064e3b", color: "#fff", fontSize: 16, fontWeight: 800, cursor: status === "sending" ? "wait" : "pointer", fontFamily: "var(--sans)" }}
       >
-        {status === "sending" ? "Sending..." : "Request a callback"}
+        {status === "sending" ? "Sending..." : submitLabel}
       </button>
       <p style={{ textAlign: "center", fontSize: 13, color: "#64748b", marginTop: 10 }}>No payment needed. We only use your number to reply about your trip.</p>
     </form>
