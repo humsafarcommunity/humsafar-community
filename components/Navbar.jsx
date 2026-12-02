@@ -1,15 +1,12 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/router";
 import EnquiryModal from "./EnquiryModal";
 
 import WhatsAppLogo from "./WhatsAppLogo";
 
 export default function Navbar({ site, isSolid = false }) {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const router = useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -18,10 +15,6 @@ export default function Navbar({ site, isSolid = false }) {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [router.asPath]);
 
   const navLinks = [
     { href: "/", label: "Explore" },
@@ -125,102 +118,14 @@ export default function Navbar({ site, isSolid = false }) {
             </a>
           </div>
 
-          {/* Burger Toggle */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            style={{
-              background: "transparent",
-              border: "none",
-              cursor: "pointer",
-              padding: 8,
-              display: "none",
-              zIndex: 1100,
-            }}
-            className="mobile-only"
-            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isMobileMenuOpen}
-          >
-            <div style={{ width: 24, height: 2, background: (activeHeaderStyle && !isMobileMenuOpen) ? "#0e1117" : "#fff", marginBottom: 5, transition: "0.3s", transform: isMobileMenuOpen ? "rotate(45deg) translate(5px, 5px)" : "none" }}></div>
-            <div style={{ width: 24, height: 2, background: (activeHeaderStyle && !isMobileMenuOpen) ? "#0e1117" : "#fff", marginBottom: 5, transition: "0.3s", opacity: isMobileMenuOpen ? 0 : 1 }}></div>
-            <div style={{ width: 24, height: 2, background: (activeHeaderStyle && !isMobileMenuOpen) ? "#0e1117" : "#fff", transition: "0.3s", transform: isMobileMenuOpen ? "rotate(-45deg) translate(5px, -5px)" : "none" }}></div>
-          </button>
         </div>
       </nav>
-
-      {/* Mobile Menu Overlay */}
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          background: "rgba(0,0,0,0.95)",
-          backdropFilter: "blur(20px)",
-          zIndex: 1050,
-          display: isMobileMenuOpen ? "flex" : "none",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 32,
-          padding: 40,
-        }}
-      >
-        <button 
-           aria-label="Close menu"
-           onClick={() => setIsMobileMenuOpen(false)}
-           style={{ position: "absolute", top: 20, right: 24, background: "none", border: "none", color: "#fff", fontSize: 40, cursor: "pointer" }}
-        >
-          &times;
-        </button>
-
-        {navLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            prefetch={false}
-            style={{
-              fontSize: 28,
-              fontWeight: 700,
-              color: "#fff",
-              textDecoration: "none",
-              fontFamily: "var(--sans)"
-            }}
-          >
-            {link.label}
-          </Link>
-        ))}
-        <a
-          href={`https://wa.me/${(site?.whatsapp || '916268496389').toString().replace(/\D/g, '')}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            background: "#047857",
-            color: "#fff",
-            padding: "16px 40px",
-            borderRadius: 14,
-            fontSize: 18,
-            fontWeight: 700,
-            textDecoration: "none",
-            marginTop: 20
-          }}
-        >
-          <WhatsAppLogo size={28} /> Book on WhatsApp
-        </a>
-        {site?.popupEnabled !== false && (
-          <button
-            type="button"
-            onClick={() => { setIsMobileMenuOpen(false); window.dispatchEvent(new Event("open-enquiry")); }}
-            style={{ background: "transparent", color: "#fff", border: "2px solid #fff", padding: "14px 40px", borderRadius: 14, fontSize: 18, fontWeight: 700, cursor: "pointer", fontFamily: "var(--sans)" }}
-          >
-            Enquire Now
-          </button>
-        )}
-      </div>
 
       <EnquiryModal site={site || {}} />
 
       <style jsx global>{`
         @media (max-width: 960px) {
           .desktop-only { display: none !important; }
-          .mobile-only { display: block !important; }
         }
       `}</style>
     </>

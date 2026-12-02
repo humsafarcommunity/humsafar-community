@@ -8,22 +8,18 @@ const CALL_ICON = (
   </svg>
 );
 
-// Sticky WhatsApp + Call + Enquire bar at the bottom of the screen on phones.
-// "Enquire" opens the existing enquiry popup (EnquiryModal listens for the "open-enquiry" event).
+// Sticky WhatsApp + Call bar at the bottom of the screen on phones.
 export default function MobileCtaBar({ site, message, source }) {
   const base = { minHeight: 50, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, fontWeight: 800, fontSize: 15, textDecoration: "none", fontFamily: "var(--sans)", border: "none", cursor: "pointer", padding: "0 8px" };
   return (
     <>
       <div className="cta-bar" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 90, background: "rgba(255,255,255,0.97)", borderTop: "1px solid #e2e8f0", boxShadow: "0 -8px 30px rgba(0,0,0,0.10)", padding: "10px 12px max(10px, env(safe-area-inset-bottom))", gap: 8 }}>
-        <a className="cta-whatsapp" href={waLink(site, message || "Hi Humsafar! I want to enquire about a trip.", source)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { event_label: `sticky_bar${source ? `:${source}` : ""}` })} style={{ ...base, flex: 1.5, background: "#25D366", color: "#fff" }}>
+        <a className="cta-whatsapp" href={waLink(site, message || "Hi Humsafar! I want to enquire about a trip.", source)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { event_label: `sticky_bar${source ? `:${source}` : ""}` })} style={{ ...base, flex: 1.4, background: "#25D366", color: "#fff" }}>
           <WhatsAppLogo size={25} /> <span>WhatsApp</span>
         </a>
         <a href={telLink(site)} onClick={() => track("call_click", { event_label: `sticky_bar${source ? `:${source}` : ""}` })} style={{ ...base, flex: 1, background: "#ecfdf5", color: "#064e3b" }}>
           {CALL_ICON} Call
         </a>
-        <button type="button" onClick={() => { track("enquiry_open", { event_label: "sticky_bar" }); window.dispatchEvent(new Event("open-enquiry")); }} style={{ ...base, flex: 1, background: "#E8681E", color: "#fff" }}>
-          Enquire
-        </button>
       </div>
       <style jsx global>{`
         .cta-bar { display: none; }
