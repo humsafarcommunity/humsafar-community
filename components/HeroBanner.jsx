@@ -396,7 +396,8 @@ export default function HeroBanner({ banners = [], tours = [], site = {}, destin
           .hb-title { font-size: clamp(48px, 15vw, 84px); }
           .hb-ctas { gap: 10px; margin-bottom: 12px; }
           .hb-cta { width: 100%; justify-content: center; min-height: 54px; }
-          .hb-from { font-size: 14px; padding: 8px 14px; }
+          .hb-from { font-size: 14px; padding: 8px 14px; width: 100%; text-align: center; }
+          .hb-dots, .hb-pause { display: none !important; }
           .hb-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; margin: 0 0 16px; border-radius: 999px; background: #1fb855; color: #fff; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 10px 28px rgba(0,0,0,0.3); }
           .hb-tag { font-size: 16px; margin-bottom: 6px; }
           .hb-sub { font-size: 14px; margin-bottom: 18px; }
