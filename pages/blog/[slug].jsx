@@ -16,6 +16,7 @@ import { RichBlocks, inline } from "../../lib/richText";
 import { guidePlace, guideHeadings, guideTiles, isThingsToDo, packagesHref, tourPerks, slugify } from "../../lib/guide";
 import { figure } from "../../lib/figure";
 import WhatsAppLogo from "../../components/WhatsAppLogo";
+import { MANALI_COUPLE_PATH, MANALI_COUPLE_PRICE, MANALI_COUPLE_SLUG } from "../../lib/manaliCouple";
 import {
   LADAKH_ENQUIRY, LADAKH_SEASONS, MANALI_HUB, SISSU_DISTANCE as SISSU_DISTANCE_GUIDE,
   SISSU_ITINERARY as SISSU_ITINERARY_GUIDE, SISSU_TOUR, SOLANG_GUIDE, SPITI_GUIDE,
@@ -35,6 +36,7 @@ const planningGuides = {
   [SOLANG_GUIDE]: { hub: MANALI_HUB, place: "Manali", tour: SISSU_TOUR, tourLabel: "Manali itinerary with Solang and Sissu" },
   [SPITI_GUIDE]: { hub: SPITI_HUB, place: "Spiti Valley", tour: SPITI_TOUR, tourLabel: "Spiti full-circuit package" },
 };
+const manaliCoupleGuides = new Set([SISSU_DISTANCE_GUIDE, SISSU_ITINERARY_GUIDE, SOLANG_GUIDE]);
 
 const enquiryGuides = {
   [LADAKH_SEASONS]: "Ladakh",
@@ -54,7 +56,7 @@ const sissuGuideMetadata = {
   },
 };
 
-export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], perks = [], tiles = [], reviews = [], hasPlanningTour = false, site: freshSite }) {
+export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], perks = [], tiles = [], reviews = [], hasPlanningTour = false, hasCoupleTour = false, site: freshSite }) {
   const dynamicSite = freshSite?.whatsapp ? freshSite : (SITE || { name: "Humsafar Community", whatsapp: "916268496389" });
   const router = useRouter();
 
@@ -271,6 +273,12 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               </p>
             </aside>
           )}
+          {hasCoupleTour && (
+            <p style={{ color: "#334155", lineHeight: 1.65, margin: "0 0 20px" }}>
+              Travelling as a couple? See our <Link href={MANALI_COUPLE_PATH} style={{ color: "#065f46", fontWeight: 700, textDecoration: "underline" }}>7-day Manali honeymoon package for two</Link>{" "}
+              and confirm your travel dates before booking.
+            </p>
+          )}
           {!enquiryPlace && <TripCta variant="strip" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />}
           <div className="bg-top">
             <div>
@@ -381,8 +389,10 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
                 <div className="bg-trip__foot">
                   <span className="bg-trip__facts">
                     {trip.duration}
-                    {trip.duration && trip.price > 0 ? " · " : ""}
-                    {trip.price > 0 && <>From <strong>₹{Number(trip.price).toLocaleString("en-IN")}</strong> / person</>}
+                    {trip.duration && (trip.slug === MANALI_COUPLE_SLUG || trip.price > 0) ? " · " : ""}
+                    {trip.slug === MANALI_COUPLE_SLUG
+                      ? <><strong>{MANALI_COUPLE_PRICE}</strong> for two</>
+                      : trip.price > 0 && <>From <strong>₹{Number(trip.price).toLocaleString("en-IN")}</strong> / person</>}
                   </span>
                   <Link href={`/packages/${trip.slug}`} className="bg-btn" onClick={() => track("view_book_click", { event_label: `blog_featured_${blog.slug}` })}>{place ? `Explore ${place} Package` : "Explore Package"} <GIcon name="arrow" size={15} stroke={2.2} /></Link>
                 </div>
@@ -498,6 +508,7 @@ export async function getStaticProps({ params }) {
       relatedBlogs,
       relatedTours: relatedFull.map(slimTour),
       hasPlanningTour: Boolean(planningTour),
+      hasCoupleTour: manaliCoupleGuides.has(blog.slug) && tours.some((tour) => tour.slug === MANALI_COUPLE_SLUG),
       perks: relatedFull[0] ? tourPerks(relatedFull[0]) : [],
       tiles: enquiryPlace ? [] : guideTiles(blog, tours, place),
       reviews: JSON.parse(JSON.stringify(data.REVIEWS || [])),

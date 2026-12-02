@@ -12,6 +12,7 @@ import { SITE, generateOrganizationSchema, generateFAQSchema } from "../data";
 import { CITIES, CITY_SLUGS } from "../data/cities";
 import { waLink, track } from "../lib/whatsapp";
 import { SISSU_DISTANCE, SISSU_ITINERARY, SISSU_TOUR, SOLANG_GUIDE, blogHref, tourHref } from "../lib/destinationGrowth";
+import { MANALI_COUPLE_PATH, MANALI_COUPLE_PRICE, MANALI_COUPLE_SLUG } from "../lib/manaliCouple";
 
 // The Manali keyword page. With a `city`, it becomes "Manali tour packages from <city>".
 export default function ManaliLanding({ tours = [], themes = [], guides = [], reviews = [], site: freshSite, seo: seoData, minPrice, city }) {
@@ -115,6 +116,12 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
                 The <Link href={blogHref(SISSU_ITINERARY)}>Atal Tunnel and Sissu day-trip guide</Link> covers stops and transport,
                 and the <Link href={blogHref(SOLANG_GUIDE)}>Solang Valley guide</Link> helps you plan that stop.
               </p>
+              {tours.some((tour) => tour.slug === MANALI_COUPLE_SLUG) && (
+                <p style={{ marginTop: 12 }}>
+                  Planning a trip for two? See the <Link href={MANALI_COUPLE_PATH}>7-day Manali honeymoon package for couples</Link>{" "}
+                  at {MANALI_COUPLE_PRICE} total for two travellers.
+                </p>
+              )}
             </div>
           )}
           {tours.length > 0 ? (
@@ -131,7 +138,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             <h2 style={h2}>Manali tour package price and itinerary comparison</h2>
             <p style={{ ...p, maxWidth: 940 }}>
               Compare the listed Manali trips side by side before choosing your itinerary.
-              Prices are per person where supplied and may vary by room sharing,
+              Price units vary by package. Check the price for your travellers, room sharing,
               departure date and package inclusions. Open each package for the
               detailed itinerary and final booking terms.
             </p>
@@ -142,21 +149,22 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
                 </caption>
                 <thead style={{ background: "#ecfdf5", color: "#064e3b" }}>
                   <tr>
-                    {["Tour package", "Duration", "Price per person", "Departure day", "Details"].map((label) => (
+                    {["Tour package", "Duration", "Listed price", "Departure day", "Details"].map((label) => (
                       <th key={label} scope="col" style={{ padding: "14px 18px", borderBottom: "1px solid #cbd5e1", fontSize: 14 }}>{label}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {tours.map((tour) => {
+                    const isManaliCouple = tour.slug === MANALI_COUPLE_SLUG;
                     const day = String(tour.departureDay || "").toLowerCase();
-                    const departureLabel = day === "friday" ? "Friday" : day === "saturday" ? "Saturday" : day === "both" ? "Friday / Saturday" : "Confirm date";
+                    const departureLabel = isManaliCouple ? "Confirm date" : day === "friday" ? "Friday" : day === "saturday" ? "Saturday" : day === "both" ? "Friday / Saturday" : "Confirm date";
                     return (
                       <tr key={tour._id || tour.slug}>
                         <th scope="row" style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#0f172a", fontSize: 14, fontWeight: 700 }}>{tour.title}</th>
                         <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14 }}>{tour.duration || "See itinerary"}</td>
                         <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14, whiteSpace: "nowrap" }}>
-                          {Number(tour.price) > 0 ? `From ₹${Number(tour.price).toLocaleString("en-IN")}` : "Request quote"}
+                          {isManaliCouple ? `${MANALI_COUPLE_PRICE} for two` : Number(tour.price) > 0 ? `From ₹${Number(tour.price).toLocaleString("en-IN")} per person` : "Request quote"}
                         </td>
                         <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14, whiteSpace: "nowrap" }}>{departureLabel}</td>
                         <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", whiteSpace: "nowrap" }}>
