@@ -12,6 +12,7 @@ import { SITE, generateOrganizationSchema, generateFAQSchema } from "../data";
 import { CITIES, CITY_SLUGS } from "../data/cities";
 import { DESTINATIONS, DEST_SLUGS } from "../data/destinations";
 import { waLink, track } from "../lib/whatsapp";
+import { SPITI_GUIDE, SPITI_TOUR, blogHref, tourHref } from "../lib/destinationGrowth";
 
 // "<Destination> tour packages" page. With a `city`, it becomes "<Destination> tour packages from <city>".
 export default function DestinationLanding({ dest: slug, tours = [], guides = [], reviews = [], site: freshSite, seo: seoData, minPrice, city }) {
@@ -21,6 +22,7 @@ export default function DestinationLanding({ dest: slug, tours = [], guides = []
   const base = `/${slug}-tour-packages`;
   const path = c ? `${base}/${city}` : base;
   const from = c ? ` from ${c.name}` : "";
+  const isSpitiHub = slug === "spiti" && !c;
   const message = `Hi Humsafar! I want to know about ${d.name} tour packages${from}.`;
 
   const faqs = [
@@ -59,16 +61,20 @@ export default function DestinationLanding({ dest: slug, tours = [], guides = []
   const pill = { ...btn, minHeight: 44, border: "2px solid #064e3b", color: "#064e3b", background: "#fff" };
   const intro = c
     ? `Planning ${d.short} from ${c.name}? Our group trips leave from Delhi. ${c.reach.split(". ")[0]}. Then you join the batch and travel with a trip captain, with stays and road travel planned.`
-    : d.heroLine;
+    : isSpitiHub
+      ? "A Spiti itinerary starts with the route. Your entry point, the days you have and current road conditions shape what you can fit into the trip."
+      : d.heroLine;
 
   return (
     <>
       <SEOHead
-        title={`${d.name} Tour Packages${from} 2026 | Humsafar Community`}
+        title={isSpitiHub ? "Spiti Valley Tour Packages | Routes & Itineraries" : `${d.name} Tour Packages${from} 2026 | Humsafar Community`}
         description={
           c
             ? `${d.name} group tour packages${from}: fly to Delhi, join a weekly batch and travel with a trip captain. Compare itineraries, prices and dates.`
-            : `Book ${d.name} group tour packages with weekly departures from Delhi and an experienced trip captain. Compare itineraries, prices and dates.`
+            : isSpitiHub
+              ? "Compare Spiti Valley tours by route, duration and pickup point. See the full-circuit itinerary and plan time for Kaza, Key Monastery and Tabo."
+              : `Book ${d.name} group tour packages with weekly departures from Delhi and an experienced trip captain. Compare itineraries, prices and dates.`
         }
         keywords={`${d.short} tour packages${from}, ${d.short} group tour${from}, ${d.name} trip 2026`}
         url={path}
@@ -82,7 +88,7 @@ export default function DestinationLanding({ dest: slug, tours = [], guides = []
       <main style={{ background: "#f8fafc", paddingBottom: 72 }}>
         <section style={{ background: "#064e3b", color: "#fff", padding: "120px 0 56px", borderRadius: "0 0 32px 32px" }}>
           <div style={section}>
-            <h1 style={{ color: "#fff", fontSize: "clamp(30px, 7vw, 54px)", marginBottom: 16 }}>{d.name} Tour Packages{from} 2026</h1>
+            <h1 style={{ color: "#fff", fontSize: "clamp(30px, 7vw, 54px)", marginBottom: 16 }}>{d.name} Tour Packages{from}{isSpitiHub ? "" : " 2026"}</h1>
             <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.7, color: "rgba(255,255,255,0.92)", maxWidth: 680, marginBottom: 28 }}>{intro}</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <a href="#callback" style={{ ...btn, background: "#fff", color: "#064e3b" }}>Get a callback</a>
@@ -93,6 +99,15 @@ export default function DestinationLanding({ dest: slug, tours = [], guides = []
 
         <section id="packages" style={{ ...section, paddingTop: 48 }}>
           <h2 style={h2}>{d.short} group trips</h2>
+          {isSpitiHub && (
+            <p style={p}>
+              {tours.some((tour) => tour.slug === SPITI_TOUR) && (
+                <>Start with the <Link href={tourHref(SPITI_TOUR)}>Spiti full-circuit package</Link> and check its entry route, pickup and overnight stops.{" "}</>
+              )}
+              Use our <Link href={blogHref(SPITI_GUIDE)}>Spiti Valley travel guide</Link> to plan time around Kaza, Key Monastery and Tabo.
+              Check the <a href="https://hplahaulspiti.nic.in/road-status/">district road-status notices</a> for current conditions.
+            </p>
+          )}
           {tours.length > 0 ? (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: 24 }}>
               {tours.map((t) => <TourCard key={t._id || t.slug} tour={t} />)}

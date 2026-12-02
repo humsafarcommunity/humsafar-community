@@ -23,6 +23,8 @@ export default function Footer({ dynamicSite }) {
         { label: "All Tour Packages", href: "/packages" },
         { label: "Manali Tour Packages", href: "/manali-tour-packages" },
         { label: "Spiti Valley Packages", href: "/spiti-tour-packages" },
+        { label: "Ladakh Trip Planning", href: "/ladakh-tour-packages" },
+        { label: "Zanskar Valley Guide", href: "/blog/zanskar-valley-travel-guide" },
         { label: "Kasol Tour Packages", href: "/kasol-tour-packages" },
         { label: "Jibhi Tour Packages", href: "/jibhi-tour-packages" },
         { label: "Himachal Group Tours", href: "/packages?region=himachal" },
