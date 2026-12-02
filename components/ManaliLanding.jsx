@@ -14,6 +14,14 @@ import { waLink, track } from "../lib/whatsapp";
 import { SISSU_DISTANCE, SISSU_ITINERARY, SISSU_TOUR, SOLANG_GUIDE, blogHref, tourHref } from "../lib/destinationGrowth";
 import { MANALI_COUPLE_PATH, MANALI_COUPLE_PRICE, MANALI_COUPLE_SLUG } from "../lib/manaliCouple";
 
+const DELHI_GROUP_TOUR = "best-manali-tour-packages-from-delhi-6-days-5-nights";
+
+const tourStartingPoints = {
+  [DELHI_GROUP_TOUR]: "Delhi",
+  [SISSU_TOUR]: "Delhi",
+  [MANALI_COUPLE_SLUG]: "Manali",
+};
+
 // The Manali keyword page. With a `city`, it becomes "Manali tour packages from <city>".
 export default function ManaliLanding({ tours = [], themes = [], guides = [], reviews = [], site: freshSite, seo: seoData, minPrice, city }) {
   const site = freshSite?.whatsapp ? freshSite : SITE;
@@ -23,13 +31,19 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   const isBangalore = city === "bangalore";
   const isMumbaiOrPune = city === "mumbai" || city === "pune";
   const message = `Hi Humsafar! I want to know about Manali tour packages${from}.`;
+  const hasCouplePackage = tours.some((tour) => tour.slug === MANALI_COUPLE_SLUG);
+  const hasDelhiPackage = tours.some((tour) => tour.slug === DELHI_GROUP_TOUR);
+  const hasSissuPackage = tours.some((tour) => tour.slug === SISSU_TOUR);
+  const hasComparison = !c && tours.length > 0;
 
   const faqs = [
     {
       q: `How much does a Manali tour package${from} cost?`,
-      a: minPrice
-        ? `Our Manali packages currently start from ₹${Number(minPrice).toLocaleString("en-IN")} per person${c ? `, from Delhi. Add your travel to Delhi from ${c.name}` : ""}. The final price depends on the trip length, the season and how many people share a room, and each package above shows its own price.`
-        : "The price depends on the trip length, the season and how many people share a room. Each package on this page shows its own price, or message us on WhatsApp for the latest rates.",
+      a: c && minPrice
+        ? `Our Manali packages currently start from ₹${Number(minPrice).toLocaleString("en-IN")} per person, from Delhi. Add your travel to Delhi from ${c.name}. The final price depends on the trip length, the season and how many people share a room, and each package above shows its own price.`
+        : hasComparison
+        ? `Check the price comparison for each itinerary’s starting rate and who it covers.${hasCouplePackage ? ` The seven-day Manali honeymoon package is ${MANALI_COUPLE_PRICE} total for two travellers.` : ""} Confirm your travel dates, room sharing and what’s included before booking.`
+        : "The price depends on trip length, travel dates and room sharing. Message us on WhatsApp for the latest rates.",
     },
     ...(c
       ? [
@@ -42,7 +56,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
     { q: "How far is Manali from Delhi, and how do I get there?", a: "Manali is about 540 km from Delhi, roughly 12 to 14 hours by road. Our group trips leave from Delhi on batch dates, so you travel with the group instead of arranging transport yourself." },
     { q: "Do I need a permit for Rohtang Pass?", a: "Yes, vehicles need a permit to go to Rohtang Pass, and the rules and daily limits change from season to season. The pass is usually closed in winter. Check the inclusions of the package you pick, and confirm current rules before you travel." },
     ...(!c ? [
-      { q: "Can couples book a Manali tour package?", a: "Couples can enquire about joining a listed Manali group departure or ask about a private itinerary. Confirm room-sharing arrangements, accommodation, departure availability and the final quote with our team before booking." },
+      { q: "Can couples book a Manali tour package?", a: hasCouplePackage ? `The private seven-day Manali honeymoon itinerary starts and ends in Manali and costs ${MANALI_COUPLE_PRICE} total for two. Confirm your travel dates, hotel and local transport with our team.` : "Couples can enquire about a listed group departure or ask for a private itinerary. Confirm room sharing, accommodation and travel dates with our team." },
       { q: "What is included in a Manali tour package from Delhi?", a: "Inclusions depend on the specific package. Compare the package details for pickup city, transport, stay, meals, sightseeing and any exclusions. Flights or trains to Delhi are not automatically included." },
       { q: "Are Manali packages suitable for groups and solo travellers?", a: "Our group-trip options can suit solo travellers and friends travelling together. Check the minimum group size, room sharing, available departure and itinerary details of the specific package." },
     ] : []),
@@ -69,7 +83,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   return (
     <>
       <SEOHead
-        title={isBangalore ? "Manali Tour Packages from Bangalore | Delhi Pickup & Prices" : isMumbaiOrPune ? `Manali Tour Packages from ${c.name} | Join from Delhi` : `Manali Tour Packages${from} | Prices, Dates & Itineraries | Humsafar`}
+        title={isBangalore ? "Manali Tour Packages from Bangalore | Delhi Pickup & Prices" : isMumbaiOrPune ? `Manali Tour Packages from ${c.name} | Join from Delhi` : c ? `Manali Tour Packages${from} | Prices, Dates & Itineraries | Humsafar` : "Manali Tour Packages with Prices | Humsafar Community"}
         description={
           isBangalore
             ? "Compare Manali tour packages from Bangalore via Delhi. Explore group itineraries, prices, inclusions and pickup details. Flights to Delhi are separate unless stated." 
@@ -77,7 +91,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             ? `Compare Manali group tour packages from ${c.name} via Delhi. Review available itineraries, Delhi pickup details, per-person prices and exclusions. Travel to Delhi is separate.`
             : c
             ? `Manali group tour packages${from}: fly to Delhi, join a weekly batch and travel with a trip captain. Compare itineraries, prices and dates.`
-            : "Compare Manali tour packages by pickup point, itinerary and inclusions. Find trips covering Solang Valley and Sissu, then check dates and prices."
+            : "Compare Manali tour package prices, pickup cities, itineraries and inclusions. Explore Delhi departures and trips for couples, and check availability."
         }
         keywords={`Manali tour packages${from}, Manali group tour${from}, Manali trip package prices, Manali itinerary`}
         url={path}
@@ -93,63 +107,24 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
           <div style={section}>
             <h1 style={{ color: "#fff", fontSize: "clamp(30px, 7vw, 54px)", marginBottom: 16 }}>Manali Tour Packages{from}: Prices, Itineraries & Dates</h1>
             <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.7, color: "rgba(255,255,255,0.92)", maxWidth: 680, marginBottom: 28 }}>
-              {c ? c.intro : `Compare Manali group trip itineraries, inclusions and departure options from Delhi and Gwalior. ${minPrice ? `Listed packages start from ₹${Number(minPrice).toLocaleString("en-IN")} per person; check each package for current availability and total inclusions.` : "View package prices and available departures below."} Request a callback or ask for a quote before booking.`}
+              {c ? c.intro : "Compare Manali trips by starting city, number of nights and price. Open each itinerary for transport, accommodation and sightseeing details, then ask about availability for your dates."}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-              <a href="#packages" style={{ ...btn, background: "#fff", color: "#064e3b" }}>Compare packages & prices</a>
+              <a href={hasComparison ? "#compare-prices" : "#packages"} style={{ ...btn, background: "#fff", color: "#064e3b" }}>Compare packages & prices</a>
               <a href="#callback" style={{ ...btn, background: "#d1fae5", color: "#064e3b" }}>Get a callback</a>
               <a href={waLink(site, message, path)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { event_label: path })} style={{ ...btn, background: "#047857", color: "#fff" }}>Book on WhatsApp</a>
             </div>
           </div>
         </section>
 
-        <section id="packages" style={{ ...section, paddingTop: 48 }}>
-          <h2 style={h2}>Compare Manali tour packages, prices and itineraries</h2>
-          <p style={{ ...p, maxWidth: 900 }}>Compare each itinerary by pickup point, overnight stops and inclusions. Open the package for prices, dates, room sharing and exclusions before enquiring.</p>
-          {!c && (
-            <div style={{ ...p, maxWidth: 900 }}>
-              <p>
-                {tours.some((tour) => tour.slug === SISSU_TOUR) && (
-                  <>The <Link href={tourHref(SISSU_TOUR)}>Manali, Solang and Sissu itinerary</Link> includes the Atal Tunnel route.{" "}</>
-                )}
-                Read the <Link href={blogHref(SISSU_DISTANCE)}>Manali to Sissu distance and drive-time guide</Link> for the road route.
-                The <Link href={blogHref(SISSU_ITINERARY)}>Atal Tunnel and Sissu day-trip guide</Link> covers stops and transport,
-                and the <Link href={blogHref(SOLANG_GUIDE)}>Solang Valley guide</Link> helps you plan that stop.
-              </p>
-              {tours.some((tour) => tour.slug === MANALI_COUPLE_SLUG) && (
-                <p style={{ marginTop: 12 }}>
-                  Planning a trip for two? See the <Link href={MANALI_COUPLE_PATH}>7-day Manali honeymoon package for couples</Link>{" "}
-                  at {MANALI_COUPLE_PRICE} total for two travellers.
-                </p>
-              )}
-            </div>
-          )}
-          {tours.length > 0 ? (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: 24 }}>
-              {tours.map((t) => <TourCard key={t._id || t.slug} tour={t} />)}
-            </div>
-          ) : (
-            <p style={p}>New Manali dates are being added. See <Link href="/packages">all packages</Link> or message us on WhatsApp for the next batch.</p>
-          )}
-        </section>
-
-        {!c && tours.length > 0 && (
-          <section aria-label="Manali package comparison table" style={{ ...section, paddingTop: 48 }}>
-            <h2 style={h2}>Manali tour package price and itinerary comparison</h2>
-            <p style={{ ...p, maxWidth: 940 }}>
-              Compare the listed Manali trips side by side before choosing your itinerary.
-              Price units vary by package. Check the price for your travellers, room sharing,
-              departure date and package inclusions. Open each package for the
-              detailed itinerary and final booking terms.
-            </p>
-            <div style={{ overflowX: "auto", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16 }}>
-              <table style={{ borderCollapse: "collapse", width: "100%", minWidth: 620, textAlign: "left" }}>
-                <caption style={{ textAlign: "left", padding: "16px 20px", fontWeight: 700, color: "#0f172a" }}>
-                  Listed Manali packages: duration, starting price and departure pattern
-                </caption>
+        {hasComparison && (
+          <section id="compare-prices" aria-labelledby="compare-prices-heading" style={{ ...section, paddingTop: 48, scrollMarginTop: 88 }}>
+            <h2 id="compare-prices-heading" style={h2}>Compare Manali tour packages and prices</h2>
+            <div role="region" aria-labelledby="compare-prices-heading" tabIndex={0} style={{ overflowX: "auto", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16 }}>
+              <table aria-labelledby="compare-prices-heading" style={{ borderCollapse: "collapse", width: "100%", minWidth: 590, textAlign: "left" }}>
                 <thead style={{ background: "#ecfdf5", color: "#064e3b" }}>
                   <tr>
-                    {["Tour package", "Duration", "Listed price", "Departure day", "Details"].map((label) => (
+                    {["Tour package", "Starting city", "Duration", "Listed price"].map((label) => (
                       <th key={label} scope="col" style={{ padding: "14px 18px", borderBottom: "1px solid #cbd5e1", fontSize: 14 }}>{label}</th>
                     ))}
                   </tr>
@@ -158,19 +133,19 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
                   {tours.map((tour) => {
                     const isManaliCouple = tour.slug === MANALI_COUPLE_SLUG;
                     const day = String(tour.departureDay || "").toLowerCase();
-                    const departureLabel = isManaliCouple ? "Confirm date" : day === "friday" ? "Friday" : day === "saturday" ? "Saturday" : day === "both" ? "Friday / Saturday" : "Confirm date";
+                    const departureLabel = isManaliCouple ? "Confirm date" : day === "friday" ? "Usually Friday" : day === "saturday" ? "Usually Saturday" : day === "both" ? "Usually Friday or Saturday" : "Confirm date";
                     return (
                       <tr key={tour._id || tour.slug}>
-                        <th scope="row" style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#0f172a", fontSize: 14, fontWeight: 700 }}>{tour.title}</th>
+                        <th scope="row" style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", fontSize: 14 }}>
+                          <Link href={tourHref(tour.slug)} style={{ color: "#047857", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>{tour.title}</Link>
+                        </th>
+                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14 }}>
+                          {tourStartingPoints[tour.slug] || "See itinerary"}
+                          <small style={{ display: "block", marginTop: 4, fontSize: 13 }}>{departureLabel}</small>
+                        </td>
                         <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14 }}>{tour.duration || "See itinerary"}</td>
                         <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14, whiteSpace: "nowrap" }}>
                           {isManaliCouple ? `${MANALI_COUPLE_PRICE} for two` : Number(tour.price) > 0 ? `From ₹${Number(tour.price).toLocaleString("en-IN")} per person` : "Request quote"}
-                        </td>
-                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14, whiteSpace: "nowrap" }}>{departureLabel}</td>
-                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", whiteSpace: "nowrap" }}>
-                          <Link href={`/packages/${tour.slug}`} style={{ color: "#047857", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>
-                            View itinerary
-                          </Link>
                         </td>
                       </tr>
                     );
@@ -179,12 +154,22 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
               </table>
             </div>
             <p style={{ ...p, fontSize: 14, marginTop: 12 }}>
-              The departure day indicates a usual schedule where it is provided,
-              not a seat-availability guarantee. Confirm your preferred batch
-              and latest total price before booking.
+              Open an itinerary for inclusions and booking terms. Confirm seats, room sharing and the total for your dates before booking.
             </p>
           </section>
         )}
+
+        <section id="packages" style={{ ...section, paddingTop: 48, scrollMarginTop: 88 }}>
+          <h2 style={h2}>{c ? "Compare Manali tour packages, prices and itineraries" : "Choose your Manali itinerary"}</h2>
+          {c && <p style={{ ...p, maxWidth: 900 }}>Compare each itinerary by pickup point, overnight stops and inclusions. Open the package for prices, dates, room sharing and exclusions before enquiring.</p>}
+          {tours.length > 0 ? (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: 24 }}>
+              {tours.map((t) => <TourCard key={t._id || t.slug} tour={t} />)}
+            </div>
+          ) : (
+            <p style={p}>See <Link href="/packages">all packages</Link> or message us on WhatsApp for the next Manali batch.</p>
+          )}
+        </section>
 
         {themes.length > 0 && (
           <section aria-label="Popular Manali trips" style={{ ...section, paddingTop: 48 }}>
@@ -248,33 +233,27 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
 
         {!c && (
           <section aria-label="Compare Manali packages by travel style" style={{ ...section, paddingTop: 56 }}>
-            <h2 style={h2}>Find the right Manali trip package for your travel style</h2>
-            <p style={{ ...p, maxWidth: 950 }}>
-              Comparing Manali tour packages for couples, friends or a group from Delhi?
-              Start with the actual listed itineraries and prices above. Check the stay,
-              transport, pickup location and exclusions rather than relying on a generic
-              &ldquo;all-inclusive&rdquo; price.
-            </p>
+            <h2 style={h2}>Manali trips from Delhi and trips for couples</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 18 }}>
               {[
                 {
-                  title: "Manali tour package from Delhi",
-                  body: "Compare Delhi pickup options, travel duration and the Manali sightseeing days. Confirm the exact departure point and return timing before booking onward journeys.",
-                  link: "/packages/best-manali-tour-packages-from-delhi-6-days-5-nights",
-                  cta: "Explore a Delhi–Manali itinerary"
+                  title: "Manali trip package from Delhi",
+                  body: hasDelhiPackage ? "The six-day group trip lists pickup at Majnu Ka Tilla in Delhi, two hotel nights in Manali and one night in Kasol. The remaining two nights are on the road. Confirm pickup and return times for your batch." : "Ask which Delhi departures are available for your dates. Confirm the pickup point and return time before arranging onward travel.",
+                  link: hasDelhiPackage ? tourHref(DELHI_GROUP_TOUR) : "#callback",
+                  cta: hasDelhiPackage ? "See the Manali and Kasol package from Delhi" : "Ask about Delhi departures",
                 },
                 {
-                  title: "Manali tour package for couples",
-                  body: "Ask about room-sharing choices, a private versus group trip, accommodation and time for sightseeing. A couple-specific rate needs a confirmed quote.",
-                  link: "#callback",
-                  cta: "Request a couple trip quote"
+                  title: "Manali holiday package for couples",
+                  body: hasCouplePackage ? `The private seven-day trip starts and ends in Manali. The price is ${MANALI_COUPLE_PRICE} total for two travellers. Arrange your own travel to Manali and confirm the hotel and dates when you enquire.` : "Tell us your dates and starting city. Ask about accommodation, local sightseeing and transport for two.",
+                  link: hasCouplePackage ? MANALI_COUPLE_PATH : "#callback",
+                  cta: hasCouplePackage ? "See the seven-day Manali honeymoon package" : "Request a quote for two",
                 },
                 {
-                  title: "Manali group tour packages",
-                  body: "Compare package duration, group travel arrangements and activities. If you are travelling solo or with friends, verify the joining location and room-sharing terms.",
-                  link: "#packages",
-                  cta: "Compare group trip options"
-                }
+                  title: "Solang Valley and Sissu",
+                  body: "Check which day crosses the Atal Tunnel and how the itinerary handles changes in road access. Ask about paid activities before you book.",
+                  link: hasSissuPackage ? tourHref(SISSU_TOUR) : blogHref(SISSU_ITINERARY),
+                  cta: hasSissuPackage ? "See the Manali, Solang and Sissu itinerary" : "Plan a Sissu day trip",
+                },
               ].map((option) => (
                 <article key={option.title} style={{ borderRadius: 18, border: "1px solid #d1d5db", padding: 22, background: "#fff" }}>
                   <h3 style={{ fontSize: 20, color: "#064e3b", margin: "0 0 12px" }}>{option.title}</h3>
@@ -285,12 +264,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             </div>
             <h3 style={{ fontSize: 21, color: "#0e1117", margin: "28px 0 10px" }}>What affects Manali package prices?</h3>
             <p style={{ ...p, maxWidth: 950 }}>
-              A Manali trip package price depends on the number of days, travel season,
-              transport and pickup city, accommodation and room sharing, included meals,
-              sightseeing and any optional activities. The prices on the listed tour cards
-              are per-person starting points where supplied, not a universal fixed price
-              for every traveller. Always check each package page and request a final
-              quote for your preferred departure.
+              The total for a Manali trip depends on your dates, pickup city, room sharing and inclusions. Check whether taxes, transfers and optional activities are included before you compare quotes. The price table shows whether a rate is per person or for two.
             </p>
           </section>
         )}
@@ -306,6 +280,11 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
           <p style={p}>
             Most trips split the days between Manali town and the valleys around it. Solang Valley is the adventure stop for snow and ropeway rides. Hidimba Temple sits in a cedar forest in the old town. Old Manali has the cafes and the river walks. A day trip through the Atal Tunnel takes you to Sissu and the Lahaul side of the mountains.
           </p>
+          {!c && (
+            <p style={p}>
+              Use the <Link href={blogHref(SISSU_DISTANCE)}>Manali to Sissu distance and drive-time guide</Link> to plan the drive, the <Link href={blogHref(SISSU_ITINERARY)}>Atal Tunnel and Sissu day-trip guide</Link> for stops and transport, and the <Link href={blogHref(SOLANG_GUIDE)}>Solang Valley guide</Link> for activities.
+            </p>
+          )}
           <p style={p}>
             Want more than Manali? Many travellers pair it with Kasol, Jibhi or Spiti. See our <Link href="/packages?region=himachal">Himachal group tours</Link>, or build your own with a <Link href="/custom-trips">custom trip</Link>.
           </p>
