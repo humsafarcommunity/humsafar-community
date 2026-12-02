@@ -25,6 +25,21 @@ import {
   generateFAQSchema,
 } from "../../data";
 
+const SISSU_DISTANCE_GUIDE = "manali-to-sissu-day-trip-guide";
+const SISSU_ITINERARY_GUIDE = "atal-tunnel-and-sissu-day-trip-from-manali-complete-guide";
+const SISSU_TOUR = "explore-manali-and-beyond-solang-valley-atal-tunnel-sissu-kullu-and-kasol";
+
+const sissuGuideMetadata = {
+  [SISSU_DISTANCE_GUIDE]: {
+    title: "Manali to Sissu Distance and Drive Time via the Atal Tunnel",
+    description: "Check the Manali to Sissu road distance, drive time and route via Solang Valley and the Atal Tunnel. See what to check before setting off.",
+  },
+  [SISSU_ITINERARY_GUIDE]: {
+    title: "Atal Tunnel and Sissu Day Trip from Manali: Itinerary & Stops",
+    description: "Plan a full day from Manali through the Atal Tunnel to Sissu. Compare bus and taxi options and plan time for the village, waterfall and return.",
+  },
+};
+
 export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], perks = [], tiles = [], reviews = [], site: freshSite }) {
   const dynamicSite = freshSite?.whatsapp ? freshSite : (SITE || { name: "Humsafar Community", whatsapp: "916268496389" });
   const router = useRouter();
@@ -61,18 +76,8 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   const trip = relatedTours[0];
   const moreTrips = relatedTours.slice(1);
   const pkgHref = packagesHref(place);
-  // This high-impression Sissu guide is part of the Manali trip-planning journey.
-  // Give readers one relevant, clearly labeled path to the commercial Manali hub.
-  const isSissuGuide = blog.slug === "atal-tunnel-and-sissu-day-trip-from-manali-complete-guide";
-  // This guide attracts meaningful Search Console impressions for Manali–Sissu
-  // distance searches, but its CTR is low. Use a clear, search-intent-matched
-  // snippet for this article only; other CMS blog metadata stays unchanged.
-  const searchTitle = isSissuGuide
-    ? "Manali to Sissu Distance & Atal Tunnel Day Trip Guide"
-    : (blog.seoTitle || blog.title);
-  const searchDescription = isSissuGuide
-    ? "Plan the Manali to Sissu drive via Atal Tunnel. Explore route guidance, sightseeing stops, seasonal road access and practical day-trip tips."
-    : (blog.seoDesc || blog.excerpt);
+  const isSissuItinerary = blog.slug === SISSU_ITINERARY_GUIDE;
+  const sissuMetadata = sissuGuideMetadata[blog.slug];
   // Distinguish informational Manali cost/itinerary guides from the actual bookable
   // package collection. GSC shows these older guides earning package-related
   // impressions; a direct contextual link helps both readers and crawlers.
@@ -83,10 +88,15 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   // Related articles with overlapping search intent: link readers to the fuller
   // topical guide without changing canonicals or redirecting unreviewed CMS content.
   const companionGuide = {
-    "manali-to-sissu-day-trip-guide": {
-      href: "/blog/atal-tunnel-and-sissu-day-trip-from-manali-complete-guide",
-      label: "Full Atal Tunnel and Sissu day-trip guide",
-      note: "For the Atal Tunnel route, stop planning and a complete Sissu day trip, see our detailed guide."
+    [SISSU_DISTANCE_GUIDE]: {
+      href: `/blog/${SISSU_ITINERARY_GUIDE}`,
+      label: "Atal Tunnel and Sissu day-trip itinerary",
+      note: "Planning a full day out? See which stops to make, how to get around and what to leave time for."
+    },
+    [SISSU_ITINERARY_GUIDE]: {
+      href: `/blog/${SISSU_DISTANCE_GUIDE}`,
+      label: "Manali to Sissu distance and drive time",
+      note: "Check driving distance, route and travel time before you choose your stops."
     },
     "hidimba-temple-manali-history-timings-and-visiting-tips": {
       href: "/blog/hadimba-devi-temple-manali-history-timings-and-visitor-guide",
@@ -144,8 +154,8 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   return (
     <>
       <SEOHead
-        title={searchTitle}
-        description={searchDescription}
+        title={sissuMetadata?.title || blog.seoTitle || blog.title}
+        description={sissuMetadata?.description || blog.seoDesc || blog.excerpt}
         keywords={blog.keywords}
         image={blog.coverImage}
         url={`/blog/${blog.slug}`}
@@ -180,19 +190,18 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
 
         {/* ---------- Intro, photo tiles, things to do + "why Humsafar" card ---------- */}
         <div className="bg-wrap">
-          {isSissuGuide && (
-            <section aria-label="Manali to Sissu route at a glance" style={{ background: "#fff", border: "1px solid #cbd5e1", padding: "18px 22px", borderRadius: 16, margin: "16px 0 22px" }}>
-              <h2 style={{ color: "#0f172a", fontSize: 21, margin: "0 0 8px" }}>Manali to Sissu: route at a glance</h2>
+          {isSissuItinerary && (
+            <section aria-labelledby="sissu-itinerary-summary" style={{ background: "#fff", border: "1px solid #cbd5e1", padding: "18px 22px", borderRadius: 16, margin: "16px 0 22px" }}>
+              <h2 id="sissu-itinerary-summary" style={{ color: "#0f172a", fontSize: 21, margin: "0 0 8px" }}>Plan your Atal Tunnel and Sissu day trip</h2>
               <p style={{ color: "#334155", lineHeight: 1.7, margin: 0 }}>
-                The usual road route from Manali to Sissu travels toward Solang Valley
-                and through the Atal Tunnel to the Lahaul side. Your travel time can
-                vary significantly with traffic, snowfall and road restrictions.
-                Check current road access locally before leaving, especially in winter.
-                Use the full guide below to plan sightseeing stops and a realistic return.
+                Leave Manali via Solang Valley and the Atal Tunnel. Allow time for
+                Sissu village and the waterfall before returning to Manali. Check
+                road access before you leave and confirm your return bus or taxi
+                if you are not driving.
               </p>
             </section>
           )}
-          {isSissuGuide && (
+          {isSissuItinerary && (
             <aside aria-label="Plan a Manali and Sissu trip" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "18px 22px", borderRadius: 16, margin: "16px 0 24px" }}>
               <h2 style={{ color: "#064e3b", fontSize: 21, marginBottom: 7 }}>Visiting Sissu from Manali?</h2>
               <p style={{ margin: "0 0 12px", lineHeight: 1.6, color: "#334155" }}>
@@ -435,7 +444,12 @@ export async function getStaticProps({ params }) {
   ).slice(0, 3);
 
   const place = guidePlace(blog);
-  const relatedFull = toursForBlog(blog, data.TOURS || [], 3);
+  const tours = data.TOURS || [];
+  const suggestedSissuTour = !blog.relatedTourSlugs?.length && sissuGuideMetadata[blog.slug]
+    ? tours.find((tour) => tour.slug === SISSU_TOUR)
+    : null;
+  const tripSelection = suggestedSissuTour ? { ...blog, relatedTourSlugs: [suggestedSissuTour.slug] } : blog;
+  const relatedFull = toursForBlog(tripSelection, tours, 3);
 
   return {
     props: {
