@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Script from "next/script";
+import { FIRST_TOUCH_KEY } from "../lib/leadAttribution";
 import "../styles/globals.css";
 
 // Google Analytics helper
@@ -21,8 +22,7 @@ export default function App({ Component, pageProps }) {
   // This survives navigation to a package page without using cookies or full referrer URLs.
   useEffect(() => {
     try {
-      const key = "hc_first_touch_v1";
-      if (window.sessionStorage.getItem(key)) return;
+      if (window.sessionStorage.getItem(FIRST_TOUCH_KEY)) return;
       const params = new URLSearchParams(window.location.search);
       let referrerHost = "";
       try { referrerHost = new URL(document.referrer).hostname; } catch (e) {}
@@ -33,7 +33,7 @@ export default function App({ Component, pageProps }) {
         utmMedium: (params.get("utm_medium") || "").slice(0, 80),
         utmCampaign: (params.get("utm_campaign") || "").slice(0, 120)
       };
-      window.sessionStorage.setItem(key, JSON.stringify(attribution));
+      window.sessionStorage.setItem(FIRST_TOUCH_KEY, JSON.stringify(attribution));
     } catch (e) {
       // Visitors blocking browser storage can still submit an enquiry.
     }

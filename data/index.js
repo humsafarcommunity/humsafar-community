@@ -11,6 +11,7 @@ import { createClient } from 'next-sanity';
 import { mergeSocials } from "./socials";
 import { youtubeId } from "../lib/youtube";
 import { urlFor } from '../lib/sanity.image';
+import { withPublishedGuides } from "./published-guides";
 
 const staticData = require('./data.json');
 export const SITE = {
@@ -18,7 +19,7 @@ export const SITE = {
   whatsapp: (staticData.SITE.whatsapp || "916268496389").toString().replace(/\D/g, "")
 };
 export const TOURS = staticData.TOURS;
-export const BLOGS = staticData.BLOGS;
+export const BLOGS = withPublishedGuides(staticData.BLOGS || []);
 export const BANNERS = staticData.BANNERS;
 export const REVIEWS = staticData.REVIEWS;
 
@@ -150,8 +151,7 @@ export async function getFreshData() {
     // TOURS are fetched strictly from Sanity CMS
     const finalTours = tours;
 
-    // BLOGS are fetched strictly from Sanity CMS
-    const finalBlogs = blogs;
+    const finalBlogs = withPublishedGuides(blogs);
 
     // BANNERS are fetched strictly from Sanity CMS
     const finalBanners = banners;

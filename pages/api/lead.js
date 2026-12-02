@@ -21,7 +21,7 @@ export default async function handler(req, res) {
   if (clean(b.company, 50)) return res.status(200).json({ ok: true }); // hidden field filled in: a bot
 
   const phone = clean(b.phone, 20).replace(/[^\d+]/g, "");
-  const digits = phone.replace(/^\+?91/, "");
+  const digits = phone.replace(/^\+?91(?=\d{10}$)/, "");
   if (!/^[6-9]\d{9}$/.test(digits)) return res.status(400).json({ ok: false, error: "Enter a valid 10-digit mobile number" });
 
   const lead = {

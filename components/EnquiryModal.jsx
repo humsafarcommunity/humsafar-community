@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { waLink, track } from "../lib/whatsapp";
+import { readFirstTouch } from "../lib/leadAttribution";
+import { submitEnquiry } from "../lib/enquiry";
 
 import WhatsAppLogo from "./WhatsAppLogo";
 
@@ -14,8 +16,10 @@ export default function EnquiryModal({ site = {} }) {
   const [status, setStatus] = useState("idle"); // idle | sending | done
   const [error, setError] = useState("");
   const [summary, setSummary] = useState(null);
+  const [saved, setSaved] = useState(false);
   const firstField = useRef(null);
   const lastFocus = useRef(null);
+  const submitted = useRef(false);
 
   const enabled = site.popupEnabled !== false;
   const types = site.popupTripTypes?.length ? site.popupTripTypes : DEFAULT_TYPES;
@@ -83,29 +87,35 @@ export default function EnquiryModal({ site = {} }) {
   function close() {
     setOpen(false);
     setError("");
-    if (status === "done") { setStatus("idle"); setSummary(null); }
+    if (status === "done") {
+      submitted.current = false;
+      setStatus("idle");
+      setSummary(null);
+      setSaved(false);
+    }
     try { lastFocus.current && lastFocus.current.focus(); } catch (e) { /* ignore */ }
   }
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (submitted.current) return;
     setError("");
     const f = Object.fromEntries(new FormData(e.target).entries());
     const digits = String(f.phone || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (!String(f.name || "").trim()) { setError("Please enter your name."); return; }
     if (!/^[6-9]\d{9}$/.test(digits)) { setError("Please enter a valid 10-digit mobile number."); return; }
     if (!f.tripType) { setError("Please choose the kind of trip you prefer."); return; }
+    submitted.current = true;
     setStatus("sending");
     const payload = {
       name: f.name, email: f.email || "", phone: digits, tripType: f.tripType, destination: f.destination || "",
       consent: f.consent === "on", company: f.company || "",
       trip: f.destination ? `${f.destination} (${f.tripType})` : f.tripType,
       page: typeof window !== "undefined" ? window.location.pathname : "popup",
+      ...readFirstTouch(),
     };
-    try {
-      await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    } catch (err) { /* the WhatsApp step below still reaches us */ }
-    track("generate_lead", { event_label: "Enquiry popup", value: 1 });
+    const wasStored = await submitEnquiry(payload, { label: "Enquiry popup", source: "enquiry_popup" });
+    setSaved(wasStored);
     setSummary(payload);
     setStatus("done");
   }
@@ -134,7 +144,7 @@ export default function EnquiryModal({ site = {} }) {
         <div className="enq-body">
           <div className="enq-head">
             <div>
-              <h2 id="enq-title">{status === "done" ? "Thank you!" : title}</h2>
+              <h2 id="enq-title">{status === "done" ? (saved ? "Thank you!" : "One more step") : title}</h2>
               {status !== "done" && <p className="enq-sub">Tell us what you are looking for and we will get back to you.</p>}
             </div>
             <button type="button" onClick={close} aria-label="Close enquiry form" className="enq-close">&times;</button>
@@ -143,7 +153,9 @@ export default function EnquiryModal({ site = {} }) {
           {status === "done" && summary ? (
             <div style={{ textAlign: "center", padding: "24px 0" }}>
               <p style={{ fontSize: 17, color: "#334155", lineHeight: 1.7, marginBottom: 22 }}>
-                We have your details, {String(summary.name).split(" ")[0]}. Tap below to chat with us on WhatsApp now, or wait for our message.
+                {saved
+                  ? `We have your details, ${String(summary.name).split(" ")[0]}. Chat on WhatsApp now or wait for our message.`
+                  : "Your enquiry could not be saved. Send the prefilled message on WhatsApp so we receive your details."}
               </p>
               <a
                 href={waLink(site, `Hi Humsafar! I am ${summary.name}.\nI want to plan a ${summary.tripType} trip${summary.destination ? ` to ${summary.destination}` : ""}.\n📞 ${summary.phone}`, "Enquiry popup")}

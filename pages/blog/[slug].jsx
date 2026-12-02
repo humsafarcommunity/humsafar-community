@@ -16,6 +16,11 @@ import { RichBlocks, inline } from "../../lib/richText";
 import { guidePlace, guideHeadings, guideTiles, isThingsToDo, packagesHref, tourPerks, slugify } from "../../lib/guide";
 import { figure } from "../../lib/figure";
 import WhatsAppLogo from "../../components/WhatsAppLogo";
+import {
+  LADAKH_ENQUIRY, LADAKH_SEASONS, MANALI_HUB, SISSU_DISTANCE as SISSU_DISTANCE_GUIDE,
+  SISSU_ITINERARY as SISSU_ITINERARY_GUIDE, SISSU_TOUR, SOLANG_GUIDE, SPITI_GUIDE,
+  SPITI_HUB, SPITI_TOUR, ZANSKAR_ENQUIRY, ZANSKAR_GUIDE, blogHref, tourHref,
+} from "../../lib/destinationGrowth";
 
 import {
   SITE,
@@ -25,7 +30,31 @@ import {
   generateFAQSchema,
 } from "../../data";
 
-export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], perks = [], tiles = [], reviews = [], site: freshSite }) {
+const planningGuides = {
+  [SISSU_DISTANCE_GUIDE]: { hub: MANALI_HUB, place: "Manali & Sissu", tour: SISSU_TOUR, tourLabel: "Manali, Solang and Sissu itinerary" },
+  [SOLANG_GUIDE]: { hub: MANALI_HUB, place: "Manali", tour: SISSU_TOUR, tourLabel: "Manali itinerary with Solang and Sissu" },
+  [SPITI_GUIDE]: { hub: SPITI_HUB, place: "Spiti Valley", tour: SPITI_TOUR, tourLabel: "Spiti full-circuit package" },
+};
+
+const enquiryGuides = {
+  [LADAKH_SEASONS]: "Ladakh",
+  [ZANSKAR_GUIDE]: "Zanskar Valley",
+  "leh-ladakh-tour-packages-itinerary-guide": "Ladakh",
+  "best-time-ladakh-road-trip": "Ladakh",
+};
+
+const sissuGuideMetadata = {
+  [SISSU_DISTANCE_GUIDE]: {
+    title: "Manali to Sissu Distance and Drive Time via the Atal Tunnel",
+    description: "Check the Manali to Sissu road distance, drive time and route via Solang Valley and the Atal Tunnel. See what to check before setting off.",
+  },
+  [SISSU_ITINERARY_GUIDE]: {
+    title: "Atal Tunnel and Sissu Day Trip from Manali: Itinerary & Stops",
+    description: "Plan a full day from Manali through the Atal Tunnel to Sissu. Compare bus and taxi options and plan time for the village, waterfall and return.",
+  },
+};
+
+export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], perks = [], tiles = [], reviews = [], hasPlanningTour = false, site: freshSite }) {
   const dynamicSite = freshSite?.whatsapp ? freshSite : (SITE || { name: "Humsafar Community", whatsapp: "916268496389" });
   const router = useRouter();
 
@@ -46,7 +75,9 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
     { name: blog.title, path: `/blog/${blog.slug}` },
   ];
 
-  const place = guidePlace(blog);
+  const enquiryPlace = enquiryGuides[blog.slug];
+  const planner = planningGuides[blog.slug];
+  const place = enquiryPlace || guidePlace(blog);
   const headings = guideHeadings(blog.content, 4);
   const jump = guideHeadings(blog.content, 8);
   const content = blog.content || [];
@@ -57,22 +88,17 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   if (askAt === tripAt) askAt = -1;
   const intro = blog.directAnswer || blog.excerpt;
   const wa = (text) => `https://wa.me/${(dynamicSite.whatsapp || "916268496389").toString().replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
-  const waLink = wa(place ? `Hi Humsafar! I read your ${place} guide and want to plan a trip.` : `Hi Humsafar! I read your blog about ${blog.title} and want to book a trip.`);
+  const enquiryMessage = enquiryPlace
+    ? `Hi Humsafar! I’d like help planning a ${enquiryPlace} trip. My travel month is __, starting city is __, and group size is __.`
+    : place ? `Hi Humsafar! I read your ${place} guide and want to plan a trip.` : `Hi Humsafar! I read your blog about ${blog.title} and want to book a trip.`;
+  const waLink = wa(enquiryMessage);
   const trip = relatedTours[0];
   const moreTrips = relatedTours.slice(1);
-  const pkgHref = packagesHref(place);
-  // This high-impression Sissu guide is part of the Manali trip-planning journey.
-  // Give readers one relevant, clearly labeled path to the commercial Manali hub.
-  const isSissuGuide = blog.slug === "atal-tunnel-and-sissu-day-trip-from-manali-complete-guide";
-  // This guide attracts meaningful Search Console impressions for Manali–Sissu
-  // distance searches, but its CTR is low. Use a clear, search-intent-matched
-  // snippet for this article only; other CMS blog metadata stays unchanged.
-  const searchTitle = isSissuGuide
-    ? "Manali to Sissu Distance & Atal Tunnel Day Trip Guide"
-    : (blog.seoTitle || blog.title);
-  const searchDescription = isSissuGuide
-    ? "Plan the Manali to Sissu drive via Atal Tunnel. Explore route guidance, sightseeing stops, seasonal road access and practical day-trip tips."
-    : (blog.seoDesc || blog.excerpt);
+  const pkgHref = blog.slug === ZANSKAR_GUIDE
+    ? ZANSKAR_ENQUIRY
+    : enquiryPlace ? LADAKH_ENQUIRY : planner?.hub || packagesHref(place);
+  const isSissuItinerary = blog.slug === SISSU_ITINERARY_GUIDE;
+  const sissuMetadata = sissuGuideMetadata[blog.slug];
   // Distinguish informational Manali cost/itinerary guides from the actual bookable
   // package collection. GSC shows these older guides earning package-related
   // impressions; a direct contextual link helps both readers and crawlers.
@@ -83,10 +109,15 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   // Related articles with overlapping search intent: link readers to the fuller
   // topical guide without changing canonicals or redirecting unreviewed CMS content.
   const companionGuide = {
-    "manali-to-sissu-day-trip-guide": {
-      href: "/blog/atal-tunnel-and-sissu-day-trip-from-manali-complete-guide",
-      label: "Full Atal Tunnel and Sissu day-trip guide",
-      note: "For the Atal Tunnel route, stop planning and a complete Sissu day trip, see our detailed guide."
+    [SISSU_DISTANCE_GUIDE]: {
+      href: `/blog/${SISSU_ITINERARY_GUIDE}`,
+      label: "Atal Tunnel and Sissu day-trip itinerary",
+      note: "Planning a full day out? See which stops to make, how to get around and what to leave time for."
+    },
+    [SISSU_ITINERARY_GUIDE]: {
+      href: `/blog/${SISSU_DISTANCE_GUIDE}`,
+      label: "Manali to Sissu distance and drive time",
+      note: "Check driving distance, route and travel time before you choose your stops."
     },
     "hidimba-temple-manali-history-timings-and-visiting-tips": {
       href: "/blog/hadimba-devi-temple-manali-history-timings-and-visitor-guide",
@@ -144,8 +175,8 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   return (
     <>
       <SEOHead
-        title={searchTitle}
-        description={searchDescription}
+        title={sissuMetadata?.title || blog.seoTitle || blog.title}
+        description={sissuMetadata?.description || blog.seoDesc || blog.excerpt}
         keywords={blog.keywords}
         image={blog.coverImage}
         url={`/blog/${blog.slug}`}
@@ -180,19 +211,18 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
 
         {/* ---------- Intro, photo tiles, things to do + "why Humsafar" card ---------- */}
         <div className="bg-wrap">
-          {isSissuGuide && (
-            <section aria-label="Manali to Sissu route at a glance" style={{ background: "#fff", border: "1px solid #cbd5e1", padding: "18px 22px", borderRadius: 16, margin: "16px 0 22px" }}>
-              <h2 style={{ color: "#0f172a", fontSize: 21, margin: "0 0 8px" }}>Manali to Sissu: route at a glance</h2>
+          {isSissuItinerary && (
+            <section aria-labelledby="sissu-itinerary-summary" style={{ background: "#fff", border: "1px solid #cbd5e1", padding: "18px 22px", borderRadius: 16, margin: "16px 0 22px" }}>
+              <h2 id="sissu-itinerary-summary" style={{ color: "#0f172a", fontSize: 21, margin: "0 0 8px" }}>Plan your Atal Tunnel and Sissu day trip</h2>
               <p style={{ color: "#334155", lineHeight: 1.7, margin: 0 }}>
-                The usual road route from Manali to Sissu travels toward Solang Valley
-                and through the Atal Tunnel to the Lahaul side. Your travel time can
-                vary significantly with traffic, snowfall and road restrictions.
-                Check current road access locally before leaving, especially in winter.
-                Use the full guide below to plan sightseeing stops and a realistic return.
+                Leave Manali via Solang Valley and the Atal Tunnel. Allow time for
+                Sissu village and the waterfall before returning to Manali. Check
+                road access before you leave and confirm your return bus or taxi
+                if you are not driving.
               </p>
             </section>
           )}
-          {isSissuGuide && (
+          {isSissuItinerary && (
             <aside aria-label="Plan a Manali and Sissu trip" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "18px 22px", borderRadius: 16, margin: "16px 0 24px" }}>
               <h2 style={{ color: "#064e3b", fontSize: 21, marginBottom: 7 }}>Visiting Sissu from Manali?</h2>
               <p style={{ margin: "0 0 12px", lineHeight: 1.6, color: "#334155" }}>
@@ -223,7 +253,25 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               <Link href={companionGuide.href} style={{ color: "#065f46", textDecoration: "underline", textUnderlineOffset: 3, fontWeight: 700 }}>{companionGuide.label} →</Link>
             </aside>
           )}
-          <TripCta variant="strip" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />
+          {planner && (
+            <aside aria-label={`Plan a trip to ${planner.place}`} className="bg-intro" style={{ marginBottom: 20 }}>
+              <p>
+                {hasPlanningTour && <><Link href={tourHref(planner.tour)}>{planner.tourLabel}</Link>{" · "}</>}
+                <Link href={planner.hub}>Compare {planner.place} packages</Link>
+                {blog.slug === SPITI_GUIDE && <>{" · "}<a href="https://hplahaulspiti.nic.in/road-status/">Check current Spiti road notices</a></>}
+              </p>
+            </aside>
+          )}
+          {enquiryPlace && (
+            <aside aria-label={`Plan a trip to ${enquiryPlace}`} className="bg-intro" style={{ marginBottom: 20 }}>
+              <p>
+                <Link href={pkgHref}>Enquire about a {enquiryPlace} itinerary</Link>
+                {blog.slug !== LADAKH_SEASONS && <>{" · "}<Link href={blogHref(LADAKH_SEASONS)}>Best time to visit Ladakh</Link></>}
+                {blog.slug !== ZANSKAR_GUIDE && <>{" · "}<Link href={blogHref(ZANSKAR_GUIDE)}>Zanskar Valley travel guide</Link></>}
+              </p>
+            </aside>
+          )}
+          {!enquiryPlace && <TripCta variant="strip" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />}
           <div className="bg-top">
             <div>
               {intro && (
@@ -306,7 +354,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
             <div className="bg-body" itemProp="articleBody">
               {content.map((block, i) => (
                 <Fragment key={i}>
-                  {i === tripAt && <TripCta variant="card" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />}
+                  {!enquiryPlace && i === tripAt && <TripCta variant="card" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />}
                   {i === askAt && <AskCta place={place} site={dynamicSite} slug={blog.slug} />}
                   {renderBlock(block, i)}
                 </Fragment>
@@ -376,13 +424,13 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
         </div>
 
         {/* ---------- Closing call to action ---------- */}
-        <section className="bg-cta" aria-label="Book your trip">
+        <section className="bg-cta" aria-label={enquiryPlace ? "Enquire about your trip" : "Book your trip"}>
           {blog.coverImage && <Image src={blog.coverImage} alt={blog.title || "Humsafar Community travel guide"} fill sizes="100vw" className="bg-cta__img" />}
           <div className="bg-cta__in">
             <h2>{place ? `Ready to Explore ${place}?` : "Ready for Your Adventure?"}</h2>
-            <p>Book your trip today and be a part of the Humsafar Community!</p>
+            <p>{enquiryPlace ? "Share your travel month, starting city and group size so we can discuss a suitable itinerary." : "Book your trip today and be a part of the Humsafar Community!"}</p>
             <div className="bg-cta__btns">
-              <Link href={pkgHref} className="bg-btn" onClick={() => track("view_book_click", { event_label: `blog_closing_${blog.slug}` })}>{place ? `View ${place} Packages` : "View Packages"} <GIcon name="arrow" size={15} stroke={2.2} /></Link>
+              <Link href={pkgHref} className="bg-btn" onClick={() => track(enquiryPlace ? "enquiry_intent" : "view_book_click", { event_label: `blog_closing_${blog.slug}` })}>{enquiryPlace ? "Enquire about an itinerary" : place ? `View ${place} Packages` : "View Packages"} <GIcon name="arrow" size={15} stroke={2.2} /></Link>
               <a href={waLink} target="_blank" rel="noopener noreferrer" className="bg-btn bg-btn--wa" onClick={() => track("whatsapp_click", { event_label: `blog_closing_${blog.slug}` })}><WhatsAppLogo size={24} />Chat on WhatsApp</a>
             </div>
             <p className="bg-cta__script" aria-hidden="true">Travel with Humsafar<br />Where journeys turn<br />into memories.</p>
@@ -396,7 +444,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               <h2 className="bg-sec-h">Related Articles</h2>
               <div className="bg-related__grid">
                 {relatedBlogs.map((rb) => (
-                  <Link key={rb.id} href={`/blog/${rb.slug}`} className="bg-related__card">
+                  <Link key={rb.id || rb._id || rb.slug} href={`/blog/${rb.slug}`} className="bg-related__card">
                     {rb.coverImage && <div className="bg-related__img"><Image src={rb.coverImage} alt={rb.title} fill sizes="(max-width: 768px) 100vw, 260px" /></div>}
                     <div className="bg-related__txt">
                       <span>{rb.category}</span>
@@ -409,7 +457,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
           </section>
         )}
       </main>
-      <MobileCtaBar site={dynamicSite} message={place ? `Hi Humsafar! I read your ${place} guide and want to plan a trip.` : `Hi Humsafar! I read your blog "${blog.title}" and want to book a trip.`} source={`Blog: ${blog.slug}`} />
+      <MobileCtaBar site={dynamicSite} message={enquiryMessage} source={`Blog: ${blog.slug}`} />
       <Footer dynamicSite={dynamicSite} />
     </>
   );
@@ -431,19 +479,27 @@ export async function getStaticProps({ params }) {
   if (!blog) return { notFound: true };
 
   const relatedBlogs = data.BLOGS.filter(
-    (b) => b.id !== blog.id && b.category === blog.category
+    (b) => b.slug !== blog.slug && b.category === blog.category
   ).slice(0, 3);
 
-  const place = guidePlace(blog);
-  const relatedFull = toursForBlog(blog, data.TOURS || [], 3);
+  const enquiryPlace = enquiryGuides[blog.slug];
+  const place = enquiryPlace || guidePlace(blog);
+  const tours = data.TOURS || [];
+  const planningTourSlug = planningGuides[blog.slug]?.tour || (sissuGuideMetadata[blog.slug] && SISSU_TOUR);
+  const planningTour = planningTourSlug && tours.find((tour) => tour.slug === planningTourSlug);
+  const tripSelection = planningTour && !blog.relatedTourSlugs?.length
+    ? { ...blog, relatedTourSlugs: [planningTour.slug] }
+    : blog;
+  const relatedFull = enquiryPlace ? [] : toursForBlog(tripSelection, tours, 3);
 
   return {
     props: {
       blog,
       relatedBlogs,
       relatedTours: relatedFull.map(slimTour),
+      hasPlanningTour: Boolean(planningTour),
       perks: relatedFull[0] ? tourPerks(relatedFull[0]) : [],
-      tiles: guideTiles(blog, data.TOURS || [], place),
+      tiles: enquiryPlace ? [] : guideTiles(blog, tours, place),
       reviews: JSON.parse(JSON.stringify(data.REVIEWS || [])),
       site: data.SITE,
     },

@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { waLink, track } from "../lib/whatsapp";
+import { readFirstTouch } from "../lib/leadAttribution";
+import { submitEnquiry } from "../lib/enquiry";
 
 import WhatsAppLogo from "./WhatsAppLogo";
 
@@ -13,12 +15,14 @@ export default function LeadForm({ site, source, trip, title = "Get a callback",
   const [error, setError] = useState("");
   const [summary, setSummary] = useState(null);
   const [saved, setSaved] = useState(false);
+  const submitted = useRef(false);
 
   const field = { width: "100%", minHeight: 48, padding: "0 14px", borderRadius: 14, border: "1.5px solid #cbd5e1", background: "#fff", fontSize: 16, fontFamily: "var(--sans)", color: "#0f172a", boxSizing: "border-box" };
   const label = { display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 };
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (submitted.current) return;
     setError("");
     const f = Object.fromEntries(new FormData(e.target).entries());
     const digits = String(f.phone || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
@@ -26,27 +30,10 @@ export default function LeadForm({ site, source, trip, title = "Get a callback",
       setError("Please enter a valid 10-digit mobile number.");
       return;
     }
+    submitted.current = true;
     setStatus("sending");
-    let attribution = {};
-    try {
-      attribution = JSON.parse(window.sessionStorage.getItem("hc_first_touch_v1") || "{}") || {};
-    } catch (e) {
-      // Keep enquiry submission working even if browser storage is unavailable.
-    }
-    const payload = { ...f, ...attribution, phone: digits, trip: trip || "", page: source || "" };
-    let wasStored = false;
-    try {
-      const response = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      const result = await response.json();
-      wasStored = response.ok && result.ok === true && result.stored === true;
-    } catch (err) {
-      // If saving fails, the visitor can still send their enquiry through WhatsApp.
-    }
-    if (wasStored) {
-      track("generate_lead", { event_label: source || "", lead_source: "callback_form", value: 1 });
-    } else {
-      track("lead_save_failed", { event_label: source || "" });
-    }
+    const payload = { ...f, ...readFirstTouch(), phone: digits, trip: trip || "", page: source || "" };
+    const wasStored = await submitEnquiry(payload, { label: source || "", source: "callback_form" });
     setSaved(wasStored);
     setSummary(payload);
     setStatus("done");

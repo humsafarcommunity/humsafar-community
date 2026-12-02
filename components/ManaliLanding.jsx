@@ -11,6 +11,7 @@ import MobileCtaBar from "./MobileCtaBar";
 import { SITE, generateOrganizationSchema, generateFAQSchema } from "../data";
 import { CITIES, CITY_SLUGS } from "../data/cities";
 import { waLink, track } from "../lib/whatsapp";
+import { SISSU_DISTANCE, SISSU_ITINERARY, SISSU_TOUR, SOLANG_GUIDE, blogHref, tourHref } from "../lib/destinationGrowth";
 
 // The Manali keyword page. With a `city`, it becomes "Manali tour packages from <city>".
 export default function ManaliLanding({ tours = [], themes = [], guides = [], reviews = [], site: freshSite, seo: seoData, minPrice, city }) {
@@ -75,7 +76,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             ? `Compare Manali group tour packages from ${c.name} via Delhi. Review available itineraries, Delhi pickup details, per-person prices and exclusions. Travel to Delhi is separate.`
             : c
             ? `Manali group tour packages${from}: fly to Delhi, join a weekly batch and travel with a trip captain. Compare itineraries, prices and dates.`
-            : "Compare Manali tour packages, trip prices, itineraries and departure dates. Explore group trips from Delhi and Gwalior and enquire with Humsafar Community."
+            : "Compare Manali tour packages by pickup point, itinerary and inclusions. Find trips covering Solang Valley and Sissu, then check dates and prices."
         }
         keywords={`Manali tour packages${from}, Manali group tour${from}, Manali trip package prices, Manali itinerary`}
         url={path}
@@ -103,7 +104,19 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
 
         <section id="packages" style={{ ...section, paddingTop: 48 }}>
           <h2 style={h2}>Compare Manali tour packages, prices and itineraries</h2>
-          <p style={{ ...p, maxWidth: 900 }}>Choose a Manali trip by duration, inclusions and pickup city. Each package shows its advertised price; check the details for dates, room sharing and any exclusions before enquiring.</p>
+          <p style={{ ...p, maxWidth: 900 }}>Compare each itinerary by pickup point, overnight stops and inclusions. Open the package for prices, dates, room sharing and exclusions before enquiring.</p>
+          {!c && (
+            <div style={{ ...p, maxWidth: 900 }}>
+              <p>
+                {tours.some((tour) => tour.slug === SISSU_TOUR) && (
+                  <>The <Link href={tourHref(SISSU_TOUR)}>Manali, Solang and Sissu itinerary</Link> includes the Atal Tunnel route.{" "}</>
+                )}
+                Read the <Link href={blogHref(SISSU_DISTANCE)}>Manali to Sissu distance and drive-time guide</Link> for the road route.
+                The <Link href={blogHref(SISSU_ITINERARY)}>Atal Tunnel and Sissu day-trip guide</Link> covers stops and transport,
+                and the <Link href={blogHref(SOLANG_GUIDE)}>Solang Valley guide</Link> helps you plan that stop.
+              </p>
+            </div>
+          )}
           {tours.length > 0 ? (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: 24 }}>
               {tours.map((t) => <TourCard key={t._id || t.slug} tour={t} />)}
