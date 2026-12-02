@@ -24,6 +24,7 @@ import { TOUR_PAGE_CSS } from "../../components/tour-page/css";
 import { blogsForTour, slimBlog } from "../../lib/related";
 import { waLink, telLink, track } from "../../lib/whatsapp";
 import { getTourSeoMeta } from "../../lib/tourSeo";
+import { SISSU_DISTANCE, SISSU_ITINERARY, SOLANG_GUIDE } from "../../lib/destinationGrowth";
 import { MANALI_COUPLE_PRICE, MANALI_COUPLE_QUOTE, MANALI_COUPLE_SLUG, MANALI_COUPLE_TOTAL, MANALI_COUPLE_TRAVELLERS } from "../../lib/manaliCouple";
 import WhatsAppLogo from "../../components/WhatsAppLogo";
 
@@ -302,7 +303,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
               {hasIncl && (
                 <div id="inclusions" className="tp-incl">
                   {[
-                    { title: "What's Included", items: tour.inclusions, icon: "check", cls: "tp-yes" },
+                    { title: isManaliHoneymoonPackage ? "Confirm with your quote" : "What's Included", items: tour.inclusions, icon: "check", cls: "tp-yes" },
                     { title: "What's Excluded", items: tour.exclusions, icon: "x", cls: "tp-no" },
                   ].map((sec) => (
                     <section key={sec.title} aria-label={sec.title} className={`tp-card ${sec.cls}`}>
@@ -524,8 +525,13 @@ export async function getStaticProps({ params }) {
     (t) => t._id !== tour._id && t.region === tour.region
   ).slice(0, 3);
 
+  const blogs = data.BLOGS || [];
+  const guides = tour.slug === MANALI_COUPLE_SLUG
+    ? [SISSU_ITINERARY, SOLANG_GUIDE, SISSU_DISTANCE].map((slug) => blogs.find((blog) => blog.slug === slug)).filter(Boolean)
+    : blogsForTour(tour, blogs, 3);
+
   return {
-    props: { tour, relatedTours, guides: blogsForTour(tour, data.BLOGS || [], 3).map(slimBlog), reviews: JSON.parse(JSON.stringify(data.REVIEWS || [])), site: data.SITE },
+    props: { tour, relatedTours, guides: guides.map(slimBlog), reviews: JSON.parse(JSON.stringify(data.REVIEWS || [])), site: data.SITE },
     revalidate: 60, // ISR: Update every 60s (SXO: Fresh content)
   };
 }
