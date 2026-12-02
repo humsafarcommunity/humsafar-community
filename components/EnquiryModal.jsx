@@ -112,12 +112,13 @@ export default function EnquiryModal({ site = {} }) {
 
   if (!enabled || !open) return null;
 
-  const field = { width: "100%", minHeight: 50, padding: "0 16px", borderRadius: 14, border: "1.5px solid #cbd5e1", background: "#fff", fontSize: 16, fontFamily: "var(--sans)", color: "#0f172a", boxSizing: "border-box" };
+  const field = { width: "100%", minHeight: 48, padding: "0 16px", borderRadius: 12, border: "1.5px solid #cbd5e1", backgroundColor: "#fff", fontSize: 16, fontFamily: "var(--sans)", color: "#0f172a", boxSizing: "border-box" };
   const label = { display: "block", fontSize: 13, fontWeight: 700, color: "#334155", marginBottom: 6 };
 
   return (
     <div className="enq-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="enq-modal" role="dialog" aria-modal="true" aria-labelledby="enq-title">
+        <span className="enq-handle" aria-hidden="true" />
         <div className="enq-photo">
           {site.popupImage ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -132,7 +133,10 @@ export default function EnquiryModal({ site = {} }) {
 
         <div className="enq-body">
           <div className="enq-head">
-            <h2 id="enq-title">{status === "done" ? "Thank you!" : title}</h2>
+            <div>
+              <h2 id="enq-title">{status === "done" ? "Thank you!" : title}</h2>
+              {status !== "done" && <p className="enq-sub">Tell us what you are looking for and we will get back to you.</p>}
+            </div>
             <button type="button" onClick={close} aria-label="Close enquiry form" className="enq-close">&times;</button>
           </div>
 
@@ -156,15 +160,15 @@ export default function EnquiryModal({ site = {} }) {
                 <label htmlFor="enq-name" style={label}>Full name *</label>
                 <input ref={firstField} id="enq-name" name="name" type="text" autoComplete="name" required maxLength={80} placeholder="Your name" style={field} />
               </div>
-              <div className="enq-opt">
+              <div className="enq-opt-email">
                 <label htmlFor="enq-email" style={label}>Email</label>
                 <input id="enq-email" name="email" type="email" autoComplete="email" maxLength={120} placeholder="you@example.com" style={field} />
               </div>
               <div>
                 <label htmlFor="enq-phone" style={label}>Mobile / WhatsApp number *</label>
                 <div style={{ display: "flex" }}>
-                  <span style={{ ...field, width: 72, display: "flex", alignItems: "center", justifyContent: "center", borderRight: "none", borderRadius: "14px 0 0 14px", background: "#f1f5f9", fontWeight: 700 }}>+91</span>
-                  <input id="enq-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={14} placeholder="98765 43210" style={{ ...field, borderRadius: "0 14px 14px 0" }} />
+                  <span style={{ ...field, width: 72, display: "flex", alignItems: "center", justifyContent: "center", borderRight: "none", borderRadius: "12px 0 0 12px", backgroundColor: "#f1f5f9", fontWeight: 700 }}>+91</span>
+                  <input id="enq-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={14} placeholder="98765 43210" style={{ ...field, borderRadius: "0 12px 12px 0" }} />
                 </div>
               </div>
               <div>
@@ -174,7 +178,7 @@ export default function EnquiryModal({ site = {} }) {
                   {types.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
-              <div className="enq-opt">
+              <div>
                 <label htmlFor="enq-place" style={label}>Where do you want to go?</label>
                 <select id="enq-place" name="destination" defaultValue="" style={field}>
                   <option value="">Select a location</option>
@@ -195,37 +199,41 @@ export default function EnquiryModal({ site = {} }) {
       </div>
 
       <style jsx global>{`
-        .enq-backdrop { position: fixed; inset: 0; z-index: 3000; background: rgba(15,23,42,0.6); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
-        .enq-modal { display: flex; width: 100%; max-width: 980px; max-height: calc(100vh - 32px); background: #fff; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
-        .enq-photo { flex: 1 1 46%; position: relative; background: #064e3b; min-height: 360px; }
-        .enq-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .enq-photo-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 36px; color: #fff; background: linear-gradient(160deg, #064e3b, #047857 60%, #10b981); }
-        .enq-photo-fallback p { font-size: 34px; font-weight: 800; line-height: 1.15; margin: 0 0 10px; }
-        .enq-photo-fallback span { font-size: 16px; opacity: 0.9; }
-        .enq-body { flex: 1 1 54%; padding: 32px 36px 36px; overflow-y: auto; }
-        .enq-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 22px; }
-        .enq-head h2 { margin: 0; font-size: clamp(24px, 3vw, 32px); color: #0f172a; }
-        .enq-form { display: grid; gap: 16px; }
-        .enq-close { width: 44px; height: 44px; border: none; background: none; font-size: 34px; line-height: 1; cursor: pointer; color: #0f172a; border-radius: 12px; }
-        .enq-close:focus-visible, .enq-modal input:focus-visible, .enq-modal select:focus-visible, .enq-modal button:focus-visible { outline: 3px solid #10b981; outline-offset: 2px; }
+        .enq-backdrop { position: fixed; inset: 0; z-index: 3000; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+        .enq-modal { position: relative; display: flex; width: 100%; max-width: 860px; max-height: calc(100vh - 40px); background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,0.3); }
+        .enq-handle { display: none; }
+        .enq-photo { flex: 0 0 40%; position: relative; background: #f1f5f9; min-height: 340px; }
+        .enq-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 20px; box-sizing: border-box; }
+        .enq-photo-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 32px; color: #fff; background: linear-gradient(160deg, #064e3b, #047857 60%, #10b981); }
+        .enq-photo-fallback p { font-size: 30px; font-weight: 800; line-height: 1.15; margin: 0 0 10px; }
+        .enq-photo-fallback span { font-size: 15px; opacity: 0.9; }
+        .enq-body { flex: 1 1 60%; padding: 28px 32px 30px; overflow-y: auto; }
+        .enq-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+        .enq-head h2 { margin: 0; font-size: 26px; line-height: 1.2; color: #0f172a; }
+        .enq-sub { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #64748b; }
+        .enq-form { display: grid; gap: 14px; }
+        .enq-form label { margin-bottom: 6px; }
+        .enq-modal input[type=text], .enq-modal input[type=email], .enq-modal input[type=tel], .enq-modal select { min-height: 48px !important; border-radius: 12px; border: 1.5px solid #cbd5e1; background-color: #fff; transition: border-color .15s ease, box-shadow .15s ease; }
+        .enq-modal input[type=text]:focus, .enq-modal input[type=email]:focus, .enq-modal input[type=tel]:focus, .enq-modal select:focus { border-color: #047857; box-shadow: 0 0 0 3px rgba(4,120,87,0.15); outline: none; }
+        .enq-modal select { appearance: none; -webkit-appearance: none; padding-right: 44px !important; background-image: linear-gradient(45deg, transparent 50%, #475569 50%), linear-gradient(135deg, #475569 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; }
+        .enq-close { flex-shrink: 0; width: 40px; height: 40px; border: none; background: #f1f5f9; font-size: 26px; line-height: 1; cursor: pointer; color: #0f172a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+        .enq-close:hover { background: #e2e8f0; }
+        .enq-close:focus-visible, .enq-modal button:focus-visible { outline: 3px solid #10b981; outline-offset: 2px; }
         @media (max-width: 760px) {
-          .enq-backdrop { align-items: flex-end; padding: 0; }
-          .enq-backdrop { background: rgba(15,23,42,0.45); }
-          .enq-modal { flex-direction: column; max-height: 82vh; border-radius: 22px 22px 0 0; }
-          .enq-photo { flex: 0 0 64px; min-height: 64px; }
-          .enq-photo-fallback { padding: 12px 18px; justify-content: center; }
-          .enq-photo-fallback p { font-size: 18px; margin: 0; }
-          .enq-photo-fallback span { display: none; }
-          .enq-body { padding: 12px 16px 18px; }
-          .enq-head { padding-bottom: 6px; margin-bottom: 12px; }
-          .enq-head h2 { font-size: 20px; }
-          .enq-close { width: 40px; height: 40px; font-size: 30px; }
-          .enq-form { gap: 10px !important; }
-          .enq-form label { margin-bottom: 4px; font-size: 12px; }
-          .enq-modal input, .enq-modal select { min-height: 46px !important; }
-          .enq-opt { display: none; }
-          .enq-consent { font-size: 12px !important; }
-          .enq-form button[type=submit] { width: 100%; justify-self: stretch !important; min-height: 48px !important; }
+          .enq-backdrop { align-items: flex-end; padding: 0; background: rgba(15,23,42,0.5); }
+          .enq-modal { flex-direction: column; max-width: none; max-height: 92vh; max-height: 92dvh; border-radius: 22px 22px 0 0; }
+          .enq-handle { display: block; width: 40px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 10px auto 0; flex-shrink: 0; }
+          .enq-photo { display: none; }
+          .enq-body { padding: 10px 18px max(18px, env(safe-area-inset-bottom)); }
+          .enq-head { margin-bottom: 14px; }
+          .enq-head h2 { font-size: 22px; }
+          .enq-sub { font-size: 13px; margin-top: 4px; }
+          .enq-form { gap: 12px; }
+          .enq-form label { font-size: 13px; margin-bottom: 5px; }
+          .enq-modal input[type=text], .enq-modal input[type=email], .enq-modal input[type=tel], .enq-modal select { font-size: 16px; }
+          .enq-opt-email { display: none; }
+          .enq-consent { font-size: 13px !important; }
+          .enq-form button[type=submit] { width: 100%; justify-self: stretch !important; min-height: 50px !important; }
         }
       `}</style>
     </div>
