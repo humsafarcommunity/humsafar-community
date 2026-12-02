@@ -12,13 +12,14 @@ import { mergeSocials } from "./socials";
 import { youtubeId } from "../lib/youtube";
 import { urlFor } from '../lib/sanity.image';
 import { withPublishedGuides } from "./published-guides";
+import { prepareManaliCoupleTour } from "../lib/manaliCouple";
 
 const staticData = require('./data.json');
 export const SITE = {
   ...staticData.SITE,
   whatsapp: (staticData.SITE.whatsapp || "916268496389").toString().replace(/\D/g, "")
 };
-export const TOURS = staticData.TOURS;
+export const TOURS = staticData.TOURS.map(prepareManaliCoupleTour);
 export const BLOGS = withPublishedGuides(staticData.BLOGS || []);
 export const BANNERS = staticData.BANNERS;
 export const REVIEWS = staticData.REVIEWS;
@@ -59,7 +60,7 @@ export async function getFreshData() {
     // Merge logic: Use Sanity data if it exists, otherwise use staticData
     // Ensure TOURS and BLOGS are arrays and only contain items with string slugs
     const tours = (sanityData.TOURS || []).map(t => ({
-      ...t,
+      ...prepareManaliCoupleTour(t),
       img: t.img ? urlFor(t.img) : (typeof t.img === 'string' ? t.img : ""),
       gallery: (t.gallery || []).map(g => urlFor(g)),
       attractions: (t.attractions || []).filter(a => a && a.name).map(a => ({ name: a.name, description: a.description || "", image: a.image ? urlFor(a.image) : "" })),
