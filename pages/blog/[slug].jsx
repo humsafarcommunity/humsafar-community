@@ -16,6 +16,11 @@ import { RichBlocks, inline } from "../../lib/richText";
 import { guidePlace, guideHeadings, guideTiles, isThingsToDo, packagesHref, tourPerks, slugify } from "../../lib/guide";
 import { figure } from "../../lib/figure";
 import WhatsAppLogo from "../../components/WhatsAppLogo";
+import {
+  LADAKH_ENQUIRY, LADAKH_SEASONS, MANALI_HUB, SISSU_DISTANCE as SISSU_DISTANCE_GUIDE,
+  SISSU_ITINERARY as SISSU_ITINERARY_GUIDE, SISSU_TOUR, SOLANG_GUIDE, SPITI_GUIDE,
+  SPITI_HUB, SPITI_TOUR, ZANSKAR_ENQUIRY, ZANSKAR_GUIDE, blogHref, tourHref,
+} from "../../lib/destinationGrowth";
 
 import {
   SITE,
@@ -25,9 +30,18 @@ import {
   generateFAQSchema,
 } from "../../data";
 
-const SISSU_DISTANCE_GUIDE = "manali-to-sissu-day-trip-guide";
-const SISSU_ITINERARY_GUIDE = "atal-tunnel-and-sissu-day-trip-from-manali-complete-guide";
-const SISSU_TOUR = "explore-manali-and-beyond-solang-valley-atal-tunnel-sissu-kullu-and-kasol";
+const planningGuides = {
+  [SISSU_DISTANCE_GUIDE]: { hub: MANALI_HUB, place: "Manali & Sissu", tour: SISSU_TOUR, tourLabel: "Manali, Solang and Sissu itinerary" },
+  [SOLANG_GUIDE]: { hub: MANALI_HUB, place: "Manali", tour: SISSU_TOUR, tourLabel: "Manali itinerary with Solang and Sissu" },
+  [SPITI_GUIDE]: { hub: SPITI_HUB, place: "Spiti Valley", tour: SPITI_TOUR, tourLabel: "Spiti full-circuit package" },
+};
+
+const enquiryGuides = {
+  [LADAKH_SEASONS]: "Ladakh",
+  [ZANSKAR_GUIDE]: "Zanskar Valley",
+  "leh-ladakh-tour-packages-itinerary-guide": "Ladakh",
+  "best-time-ladakh-road-trip": "Ladakh",
+};
 
 const sissuGuideMetadata = {
   [SISSU_DISTANCE_GUIDE]: {
@@ -40,7 +54,7 @@ const sissuGuideMetadata = {
   },
 };
 
-export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], perks = [], tiles = [], reviews = [], site: freshSite }) {
+export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], perks = [], tiles = [], reviews = [], hasPlanningTour = false, site: freshSite }) {
   const dynamicSite = freshSite?.whatsapp ? freshSite : (SITE || { name: "Humsafar Community", whatsapp: "916268496389" });
   const router = useRouter();
 
@@ -61,7 +75,9 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
     { name: blog.title, path: `/blog/${blog.slug}` },
   ];
 
-  const place = guidePlace(blog);
+  const enquiryPlace = enquiryGuides[blog.slug];
+  const planner = planningGuides[blog.slug];
+  const place = enquiryPlace || guidePlace(blog);
   const headings = guideHeadings(blog.content, 4);
   const jump = guideHeadings(blog.content, 8);
   const content = blog.content || [];
@@ -72,10 +88,15 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   if (askAt === tripAt) askAt = -1;
   const intro = blog.directAnswer || blog.excerpt;
   const wa = (text) => `https://wa.me/${(dynamicSite.whatsapp || "916268496389").toString().replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
-  const waLink = wa(place ? `Hi Humsafar! I read your ${place} guide and want to plan a trip.` : `Hi Humsafar! I read your blog about ${blog.title} and want to book a trip.`);
+  const enquiryMessage = enquiryPlace
+    ? `Hi Humsafar! I’d like help planning a ${enquiryPlace} trip. My travel month is __, starting city is __, and group size is __.`
+    : place ? `Hi Humsafar! I read your ${place} guide and want to plan a trip.` : `Hi Humsafar! I read your blog about ${blog.title} and want to book a trip.`;
+  const waLink = wa(enquiryMessage);
   const trip = relatedTours[0];
   const moreTrips = relatedTours.slice(1);
-  const pkgHref = packagesHref(place);
+  const pkgHref = blog.slug === ZANSKAR_GUIDE
+    ? ZANSKAR_ENQUIRY
+    : enquiryPlace ? LADAKH_ENQUIRY : planner?.hub || packagesHref(place);
   const isSissuItinerary = blog.slug === SISSU_ITINERARY_GUIDE;
   const sissuMetadata = sissuGuideMetadata[blog.slug];
   // Distinguish informational Manali cost/itinerary guides from the actual bookable
@@ -232,7 +253,25 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               <Link href={companionGuide.href} style={{ color: "#065f46", textDecoration: "underline", textUnderlineOffset: 3, fontWeight: 700 }}>{companionGuide.label} →</Link>
             </aside>
           )}
-          <TripCta variant="strip" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />
+          {planner && (
+            <aside aria-label={`Plan a trip to ${planner.place}`} className="bg-intro" style={{ marginBottom: 20 }}>
+              <p>
+                {hasPlanningTour && <><Link href={tourHref(planner.tour)}>{planner.tourLabel}</Link>{" · "}</>}
+                <Link href={planner.hub}>Compare {planner.place} packages</Link>
+                {blog.slug === SPITI_GUIDE && <>{" · "}<a href="https://hplahaulspiti.nic.in/road-status/">Check current Spiti road notices</a></>}
+              </p>
+            </aside>
+          )}
+          {enquiryPlace && (
+            <aside aria-label={`Plan a trip to ${enquiryPlace}`} className="bg-intro" style={{ marginBottom: 20 }}>
+              <p>
+                <Link href={pkgHref}>Enquire about a {enquiryPlace} itinerary</Link>
+                {blog.slug !== LADAKH_SEASONS && <>{" · "}<Link href={blogHref(LADAKH_SEASONS)}>Best time to visit Ladakh</Link></>}
+                {blog.slug !== ZANSKAR_GUIDE && <>{" · "}<Link href={blogHref(ZANSKAR_GUIDE)}>Zanskar Valley travel guide</Link></>}
+              </p>
+            </aside>
+          )}
+          {!enquiryPlace && <TripCta variant="strip" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />}
           <div className="bg-top">
             <div>
               {intro && (
@@ -315,7 +354,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
             <div className="bg-body" itemProp="articleBody">
               {content.map((block, i) => (
                 <Fragment key={i}>
-                  {i === tripAt && <TripCta variant="card" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />}
+                  {!enquiryPlace && i === tripAt && <TripCta variant="card" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />}
                   {i === askAt && <AskCta place={place} site={dynamicSite} slug={blog.slug} />}
                   {renderBlock(block, i)}
                 </Fragment>
@@ -385,13 +424,13 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
         </div>
 
         {/* ---------- Closing call to action ---------- */}
-        <section className="bg-cta" aria-label="Book your trip">
+        <section className="bg-cta" aria-label={enquiryPlace ? "Enquire about your trip" : "Book your trip"}>
           {blog.coverImage && <Image src={blog.coverImage} alt={blog.title || "Humsafar Community travel guide"} fill sizes="100vw" className="bg-cta__img" />}
           <div className="bg-cta__in">
             <h2>{place ? `Ready to Explore ${place}?` : "Ready for Your Adventure?"}</h2>
-            <p>Book your trip today and be a part of the Humsafar Community!</p>
+            <p>{enquiryPlace ? "Share your travel month, starting city and group size so we can discuss a suitable itinerary." : "Book your trip today and be a part of the Humsafar Community!"}</p>
             <div className="bg-cta__btns">
-              <Link href={pkgHref} className="bg-btn" onClick={() => track("view_book_click", { event_label: `blog_closing_${blog.slug}` })}>{place ? `View ${place} Packages` : "View Packages"} <GIcon name="arrow" size={15} stroke={2.2} /></Link>
+              <Link href={pkgHref} className="bg-btn" onClick={() => track(enquiryPlace ? "enquiry_intent" : "view_book_click", { event_label: `blog_closing_${blog.slug}` })}>{enquiryPlace ? "Enquire about an itinerary" : place ? `View ${place} Packages` : "View Packages"} <GIcon name="arrow" size={15} stroke={2.2} /></Link>
               <a href={waLink} target="_blank" rel="noopener noreferrer" className="bg-btn bg-btn--wa" onClick={() => track("whatsapp_click", { event_label: `blog_closing_${blog.slug}` })}><WhatsAppLogo size={24} />Chat on WhatsApp</a>
             </div>
             <p className="bg-cta__script" aria-hidden="true">Travel with Humsafar<br />Where journeys turn<br />into memories.</p>
@@ -405,7 +444,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               <h2 className="bg-sec-h">Related Articles</h2>
               <div className="bg-related__grid">
                 {relatedBlogs.map((rb) => (
-                  <Link key={rb.id} href={`/blog/${rb.slug}`} className="bg-related__card">
+                  <Link key={rb.id || rb._id || rb.slug} href={`/blog/${rb.slug}`} className="bg-related__card">
                     {rb.coverImage && <div className="bg-related__img"><Image src={rb.coverImage} alt={rb.title} fill sizes="(max-width: 768px) 100vw, 260px" /></div>}
                     <div className="bg-related__txt">
                       <span>{rb.category}</span>
@@ -418,7 +457,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
           </section>
         )}
       </main>
-      <MobileCtaBar site={dynamicSite} message={place ? `Hi Humsafar! I read your ${place} guide and want to plan a trip.` : `Hi Humsafar! I read your blog "${blog.title}" and want to book a trip.`} source={`Blog: ${blog.slug}`} />
+      <MobileCtaBar site={dynamicSite} message={enquiryMessage} source={`Blog: ${blog.slug}`} />
       <Footer dynamicSite={dynamicSite} />
     </>
   );
@@ -440,24 +479,27 @@ export async function getStaticProps({ params }) {
   if (!blog) return { notFound: true };
 
   const relatedBlogs = data.BLOGS.filter(
-    (b) => b.id !== blog.id && b.category === blog.category
+    (b) => b.slug !== blog.slug && b.category === blog.category
   ).slice(0, 3);
 
-  const place = guidePlace(blog);
+  const enquiryPlace = enquiryGuides[blog.slug];
+  const place = enquiryPlace || guidePlace(blog);
   const tours = data.TOURS || [];
-  const suggestedSissuTour = !blog.relatedTourSlugs?.length && sissuGuideMetadata[blog.slug]
-    ? tours.find((tour) => tour.slug === SISSU_TOUR)
-    : null;
-  const tripSelection = suggestedSissuTour ? { ...blog, relatedTourSlugs: [suggestedSissuTour.slug] } : blog;
-  const relatedFull = toursForBlog(tripSelection, tours, 3);
+  const planningTourSlug = planningGuides[blog.slug]?.tour || (sissuGuideMetadata[blog.slug] && SISSU_TOUR);
+  const planningTour = planningTourSlug && tours.find((tour) => tour.slug === planningTourSlug);
+  const tripSelection = planningTour && !blog.relatedTourSlugs?.length
+    ? { ...blog, relatedTourSlugs: [planningTour.slug] }
+    : blog;
+  const relatedFull = enquiryPlace ? [] : toursForBlog(tripSelection, tours, 3);
 
   return {
     props: {
       blog,
       relatedBlogs,
       relatedTours: relatedFull.map(slimTour),
+      hasPlanningTour: Boolean(planningTour),
       perks: relatedFull[0] ? tourPerks(relatedFull[0]) : [],
-      tiles: guideTiles(blog, data.TOURS || [], place),
+      tiles: enquiryPlace ? [] : guideTiles(blog, tours, place),
       reviews: JSON.parse(JSON.stringify(data.REVIEWS || [])),
       site: data.SITE,
     },

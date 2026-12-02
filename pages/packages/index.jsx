@@ -10,6 +10,7 @@ import Link from "next/link";
 const destinationGuides = [
   { href: "/manali-tour-packages", label: "Manali tour packages" },
   { href: "/spiti-tour-packages", label: "Spiti Valley tour packages" },
+  { href: "/ladakh-tour-packages", label: "Plan a Ladakh trip" },
   { href: "/kasol-tour-packages", label: "Kasol tour packages" },
   { href: "/jibhi-tour-packages", label: "Jibhi and Tirthan Valley packages" },
 ];
