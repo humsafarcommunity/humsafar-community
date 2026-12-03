@@ -192,7 +192,6 @@ export function generateOrganizationSchema(site = SITE) {
     "@type": ["TravelAgency", "LocalBusiness"],
     "@id": `${site.url}/#organization`,
     name: site.name,
-    alternateName: ["Humsafar", "Humsafar Travels", "Humsafar Tours"],
     url: site.url,
     logo: {
       "@type": "ImageObject",
@@ -201,7 +200,7 @@ export function generateOrganizationSchema(site = SITE) {
       height: 600,
     },
     description:
-      "Group tours, custom Himalayan trips and corporate retreats led by experienced trip captains, with departures from Delhi and Gwalior.",
+      "Humsafar Community is an Indian travel agency offering group tours to Manali, Spiti and Kasol, as well as private Himalayan itineraries.",
     telephone: site.phone,
     foundingDate: site.founded,
     address: {

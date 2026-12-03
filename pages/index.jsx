@@ -145,8 +145,8 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
     <>
       {/* ── SEO HEAD ─────────────────────────────────────────────── */}
       <SEOHead
-        title="Group Tours to Manali, Spiti & Kasol | Humsafar Community"
-        description="Book group tours to Manali, Spiti, Kasol and Jibhi with a trip captain. Fly to Delhi and join weekly batches from Mumbai, Pune, Bangalore, Hyderabad and Ahmedabad."
+        title="Humsafar Community | Manali, Spiti & Kasol Tours"
+        description="Humsafar Community offers group and custom trips to Manali, Spiti, Kasol and Jibhi. Compare itineraries, prices and Delhi pickup options before enquiring."
         keywords="Humsafar Community, group tours from Mumbai, Manali tour package from Pune, Spiti Valley group tour, Kasol group trip, Himachal backpacking trip, group tours from Bangalore"
         url="/"
         schemas={schemas}
@@ -161,16 +161,16 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
       <HeroBanner banners={banners} tours={tours} site={dynamicSite} destinationCount={destinationCount} />
 
       {/* Clear commercial Manali route from the highest-traffic homepage. */}
-      <section aria-label="Compare Manali tour packages" style={{ padding: "30px 20px 12px", background: "#f0fdf4" }}>
+      <section aria-labelledby="humsafar-manali-trips" style={{ padding: "30px 20px 12px", background: "#f0fdf4" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexWrap: "wrap", gap: 20, justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ flex: "1 1 320px" }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: "clamp(22px, 3vw, 30px)", color: "#064e3b" }}>Planning a Manali tour package?</h2>
+            <h2 id="humsafar-manali-trips" style={{ margin: "0 0 8px", fontSize: "clamp(22px, 3vw, 30px)", color: "#064e3b" }}>Manali trips with Humsafar Community</h2>
             <p style={{ margin: 0, color: "#334155", fontSize: 16, lineHeight: 1.65 }}>
-              Compare Manali group tour packages, Delhi departures, trip durations, itineraries, listed prices and inclusions before enquiring.
+              Humsafar Community offers Manali group tours from Delhi and custom Himalayan itineraries. Compare pickup points, stays, trip lengths and prices. Planning a drive through the Atal Tunnel? Start with our <Link href="/blog/manali-to-sissu-day-trip-guide">Manali to Sissu distance guide</Link>.
             </p>
           </div>
           <Link href="/manali-tour-packages" onClick={() => track("manali_package_hub_click", { event_label: "homepage_featured" })} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 48, padding: "10px 24px", borderRadius: 999, background: "#064e3b", color: "#fff", fontWeight: 800, textDecoration: "none", textAlign: "center" }}>
-            Explore Manali tour packages
+            Compare Manali tour packages
           </Link>
         </div>
       </section>
