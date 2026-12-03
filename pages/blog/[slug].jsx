@@ -45,15 +45,33 @@ const enquiryGuides = {
   "best-time-ladakh-road-trip": "Ladakh",
 };
 
-const sissuGuideMetadata = {
+const HADIMBA_VISITOR_GUIDE = "hadimba-devi-temple-manali-history-timings-and-visitor-guide";
+
+const guideMetadata = {
   [SISSU_DISTANCE_GUIDE]: {
     title: "Manali to Sissu Distance and Drive Time via the Atal Tunnel",
     heading: "Manali to Sissu Distance and Drive Time",
     description: "Sissu is about 40 km from Manali via the Atal Tunnel. Allow about 1–2 hours each way and check road access before setting out.",
+    question: "How far is Sissu from Manali?",
+    answer: "Sissu is about 40 km by road from Manali via the Atal Tunnel. Allow about 1–2 hours each way when the road is open. Your starting point, traffic and weather can change the drive time.",
+    sources: [
+      { href: "https://hpforest.gov.in/storage/files/1/pdf/Revised%20Master%20Plan%20Report%2017.09.2024.pdf#page=508", label: "Himachal Pradesh ecotourism report" },
+      { href: "https://hplahaulspiti.nic.in/road-status/", label: "District road status" },
+    ],
   },
   [SISSU_ITINERARY_GUIDE]: {
     title: "Atal Tunnel and Sissu Day Trip from Manali: Itinerary & Stops",
     description: "Plan a full day from Manali through the Atal Tunnel to Sissu. Compare bus and taxi options and plan time for the village, waterfall and return.",
+  },
+  [HADIMBA_VISITOR_GUIDE]: {
+    title: "Hadimba Temple Timings in Manali | Visitor Guide",
+    heading: "Hadimba Temple Timings and Visitor Guide",
+    description: "India’s Ministry of Tourism lists Hadimba (Hidimba) Temple in Manali as open from 8 am to 6 pm. Find the Dhungri location and plan your visit.",
+    question: "What are the Hadimba Temple opening hours?",
+    answer: "India’s Ministry of Tourism lists Hadimba (Hidimba) Temple in Manali as open from 8 am to 6 pm. The temple is in Dhungri. Check locally if you are visiting during a festival or special event.",
+    sources: [
+      { href: "https://www.incredibleindia.gov.in/en/himachal-pradesh/manali/hidimba-temple", label: "Incredible India’s temple information" },
+    ],
   },
 };
 
@@ -66,15 +84,14 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   }
   if (!blog) return null;
 
-  const sissuMetadata = sissuGuideMetadata[blog.slug];
-  const guideHeading = sissuMetadata?.heading || blog.title;
-  const isSissuDistance = blog.slug === SISSU_DISTANCE_GUIDE;
+  const metadata = guideMetadata[blog.slug];
+  const guideHeading = metadata?.heading || blog.title;
   const schemas = [
     generateOrganizationSchema(dynamicSite),
     generateArticleSchema({
       ...blog,
-      seoTitle: sissuMetadata?.heading || blog.seoTitle,
-      seoDesc: sissuMetadata?.description || blog.seoDesc,
+      seoTitle: metadata?.heading || blog.seoTitle,
+      seoDesc: metadata?.description || blog.seoDesc,
     }, dynamicSite),
     ...(blog.faqs?.length > 0 ? [generateFAQSchema(blog.faqs, dynamicSite)] : []),
   ];
@@ -96,9 +113,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   const tripAt = h2s.length >= 3 ? h2s[2] : content.length >= 6 ? Math.floor(content.length * 0.4) : -1;
   let askAt = h2s.length >= 5 ? h2s[4] : content.length >= 10 ? Math.floor(content.length * 0.75) : -1;
   if (askAt === tripAt) askAt = -1;
-  const intro = isSissuDistance
-    ? "Sissu is about 40 km by road from Manali via the Atal Tunnel. Allow about 1–2 hours each way when the road is open. Your starting point, traffic and weather can change the drive time."
-    : blog.directAnswer || blog.excerpt;
+  const intro = metadata?.answer || blog.directAnswer || blog.excerpt;
   const wa = (text) => `https://wa.me/${(dynamicSite.whatsapp || "916268496389").toString().replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
   const enquiryMessage = enquiryPlace
     ? `Hi Humsafar! I’d like help planning a ${enquiryPlace} trip. My travel month is __, starting city is __, and group size is __.`
@@ -131,7 +146,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
       note: "Check driving distance, route and travel time before you choose your stops."
     },
     "hidimba-temple-manali-history-timings-and-visiting-tips": {
-      href: "/blog/hadimba-devi-temple-manali-history-timings-and-visitor-guide",
+      href: blogHref(HADIMBA_VISITOR_GUIDE),
       label: "Hadimba Temple history and visitor guide",
       note: "Read the companion guide for temple history, visitor tips and practical planning."
     },
@@ -186,8 +201,8 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   return (
     <>
       <SEOHead
-        title={sissuMetadata?.title || blog.seoTitle || blog.title}
-        description={sissuMetadata?.description || blog.seoDesc || blog.excerpt}
+        title={metadata?.title || blog.seoTitle || blog.title}
+        description={metadata?.description || blog.seoDesc || blog.excerpt}
         keywords={blog.keywords}
         image={blog.coverImage}
         url={`/blog/${blog.slug}`}
@@ -293,12 +308,12 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
             <div>
               {intro && (
                 <section className="bg-intro">
-                  <h2 className="bg-h2">{isSissuDistance ? "How far is Sissu from Manali?" : place ? `Discover the Magic of ${place}` : "Discover the Magic"}</h2>
+                  <h2 className="bg-h2">{metadata?.question || (place ? `Discover the Magic of ${place}` : "Discover the Magic")}</h2>
                   <p className="speakable">{intro}</p>
-                  {isSissuDistance && (
-                    <p>
-                      See the <a href="https://hpforest.gov.in/storage/files/1/pdf/Revised%20Master%20Plan%20Report%2017.09.2024.pdf#page=508">Himachal Pradesh ecotourism report</a> for the route distance and check the <a href="https://hplahaulspiti.nic.in/road-status/">district road status</a> before leaving Manali.
-                    </p>
+                  {metadata?.sources && (
+                    <ul>
+                      {metadata.sources.map(({ href, label }) => <li key={href}><a href={href}>{label}</a></li>)}
+                    </ul>
                   )}
                 </section>
               )}
@@ -509,7 +524,7 @@ export async function getStaticProps({ params }) {
   const enquiryPlace = enquiryGuides[blog.slug];
   const place = enquiryPlace || guidePlace(blog);
   const tours = data.TOURS || [];
-  const planningTourSlug = planningGuides[blog.slug]?.tour || (sissuGuideMetadata[blog.slug] && SISSU_TOUR);
+  const planningTourSlug = planningGuides[blog.slug]?.tour || (blog.slug === SISSU_ITINERARY_GUIDE && SISSU_TOUR);
   const planningTour = planningTourSlug && tours.find((tour) => tour.slug === planningTourSlug);
   const tripSelection = planningTour && !blog.relatedTourSlugs?.length
     ? { ...blog, relatedTourSlugs: [planningTour.slug] }
