@@ -11,7 +11,7 @@ export default function Footer({ dynamicSite }) {
     {
       title: "Explore",
       links: [
-        { label: "Himachal Trips", href: "/packages?region=himachal" },
+        { label: "Himachal Tour Packages", href: "/himachal-tour-packages" },
         { label: "Uttarakhand", href: "/packages?region=uttarakhand" },
         { label: "Rajasthan", href: "/packages?region=rajasthan" },
         { label: "International", href: "/packages?region=international" },
@@ -27,7 +27,6 @@ export default function Footer({ dynamicSite }) {
         { label: "Zanskar Valley Guide", href: "/blog/zanskar-valley-travel-guide" },
         { label: "Kasol Tour Packages", href: "/kasol-tour-packages" },
         { label: "Jibhi Tour Packages", href: "/jibhi-tour-packages" },
-        { label: "Himachal Group Tours", href: "/packages?region=himachal" },
         { label: "Uttarakhand Treks", href: "/packages?region=uttarakhand" },
         { label: "International Getaways", href: "/packages?region=international" },
       ]

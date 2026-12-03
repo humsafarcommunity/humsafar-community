@@ -286,7 +286,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             </p>
           )}
           <p style={p}>
-            Want more than Manali? Many travellers pair it with Kasol, Jibhi or Spiti. See our <Link href="/packages?region=himachal">Himachal group tours</Link>, or build your own with a <Link href="/custom-trips">custom trip</Link>.
+            Want more than Manali? Many travellers pair it with Kasol, Jibhi or Spiti. See our <Link href="/himachal-tour-packages">Himachal tour packages</Link>, or build your own with a <Link href="/custom-trips">custom trip</Link>.
           </p>
         </section>
 

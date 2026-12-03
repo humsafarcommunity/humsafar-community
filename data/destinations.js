@@ -1,6 +1,22 @@
-// Destination landing pages: /spiti-tour-packages, /kasol-tour-packages, /jibhi-tour-packages
-// (and the same with /<city> on the end). Keep the facts plain and checkable.
+// Landing pages for Himachal Pradesh and its Spiti, Kasol and Jibhi destinations.
 export const DESTINATIONS = {
+  himachal: {
+    slug: "himachal",
+    name: "Himachal Pradesh",
+    short: "Himachal",
+    region: "himachal",
+    keywords: ["himachal"],
+    heroLine: "Compare Manali, Spiti Valley, Kasol and Jibhi trips by route, duration and pickup. Check the listed prices for Delhi departures and trips that start in Himachal.",
+    covers: [
+      "Start with one part of the state if you have a few days. For an extended trip, look at which places an itinerary already combines and count overnight travel separately from nights at your stay.",
+      "Compare the total for your party, where you join the trip, room sharing, meals and transport. If the route includes a high pass, check what the operator does when weather or road closures affect it.",
+    ],
+    faqs: [
+      { q: "Can I book a Himachal tour package from Delhi?", a: "Several listed group itineraries offer Delhi pickup. Check the exact boarding point and overnight transfers on the itinerary page. Manali-based trips can have a different starting point." },
+      { q: "What should I compare in the price of a Himachal package?", a: "Check whether the rate is per person or for your whole party, the room-sharing basis, any taxes, and which stays, meals, transfers and activities the price covers." },
+      { q: "Can I combine Manali, Kasol and Jibhi on one trip?", a: "Some listed Himachal trips visit more than one of these places. Check the day-by-day stops and nightly stays so you can see how much time you have in each valley." },
+    ],
+  },
   spiti: {
     slug: "spiti",
     name: "Spiti Valley",
@@ -9,10 +25,10 @@ export const DESTINATIONS = {
     heroLine: "Humsafar Community runs Spiti Valley group tours with a trip captain, so you cross the high passes with a batch instead of arranging a driver and stays on your own.",
     covers: [
       "Spiti is a cold desert in Lahaul and Spiti district, Himachal Pradesh. Kaza is the main town and the usual base. Most circuits include Key Monastery, Kibber, Langza, Hikkim (home of a well-known high-altitude post office), Chicham bridge and Dhankar.",
-      "Many circuits start in Manali and cross the Atal Tunnel and Kunzum Pass, and come back through Kinnaur. Chandratal Lake is a popular stop in the warmer months, when the road is open.",
+      "The Manali route crosses Kunzum Pass when it is open. The Shimla–Kinnaur route approaches Spiti via Tabo. Confirm the planned route and check access before expecting to visit Chandratal Lake.",
     ],
     faqs: [
-      { q: "What is the best time to visit Spiti Valley?", a: "For the full circuit via Manali, late May or June to September or early October is the usual window, because the high passes are open. Winter brings snow and very cold nights, and some roads close. Check current road status before you travel." },
+      { q: "What is the best time to visit Spiti Valley?", a: "The Manali–Kaza route depends on Kunzum Pass and can close due to snow. The winter itinerary uses the Shimla–Kinnaur approach, subject to current road conditions. Check district road notices before choosing travel dates." },
       { q: "How many days are needed for a Spiti Valley trip?", a: "A comfortable Spiti circuit takes 8 to 10 days including travel from Delhi. Shorter trips skip stops or rush the altitude gain, which is not good for your body." },
       { q: "Is altitude sickness a risk in Spiti?", a: "It can be. Kaza is at about 3,800 metres, and some villages are higher. Go slowly, drink water, avoid alcohol on the first days and tell your trip captain at once if you have a headache, nausea or breathlessness. Talk to your doctor before the trip if you have a heart or lung condition." },
       { q: "Can solo travellers and girls join a Spiti group trip?", a: "Yes. Our batches are open to solo travellers, and a trip captain travels with the group, so you do not need to bring friends." },
