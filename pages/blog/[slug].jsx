@@ -71,7 +71,11 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   const isSissuDistance = blog.slug === SISSU_DISTANCE_GUIDE;
   const schemas = [
     generateOrganizationSchema(dynamicSite),
-    generateArticleSchema({ ...blog, title: guideHeading }, dynamicSite),
+    generateArticleSchema({
+      ...blog,
+      seoTitle: sissuMetadata?.heading || blog.seoTitle,
+      seoDesc: sissuMetadata?.description || blog.seoDesc,
+    }, dynamicSite),
     ...(blog.faqs?.length > 0 ? [generateFAQSchema(blog.faqs, dynamicSite)] : []),
   ];
 
