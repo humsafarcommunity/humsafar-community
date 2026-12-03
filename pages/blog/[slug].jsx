@@ -48,7 +48,8 @@ const enquiryGuides = {
 const sissuGuideMetadata = {
   [SISSU_DISTANCE_GUIDE]: {
     title: "Manali to Sissu Distance and Drive Time via the Atal Tunnel",
-    description: "Check the Manali to Sissu road distance, drive time and route via Solang Valley and the Atal Tunnel. See what to check before setting off.",
+    heading: "Manali to Sissu Distance and Drive Time",
+    description: "Sissu is about 40 km from Manali via the Atal Tunnel. Allow about 1–2 hours each way and check road access before setting out.",
   },
   [SISSU_ITINERARY_GUIDE]: {
     title: "Atal Tunnel and Sissu Day Trip from Manali: Itinerary & Stops",
@@ -65,16 +66,19 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   }
   if (!blog) return null;
 
+  const sissuMetadata = sissuGuideMetadata[blog.slug];
+  const guideHeading = sissuMetadata?.heading || blog.title;
+  const isSissuDistance = blog.slug === SISSU_DISTANCE_GUIDE;
   const schemas = [
     generateOrganizationSchema(dynamicSite),
-    generateArticleSchema(blog, dynamicSite),
+    generateArticleSchema({ ...blog, title: guideHeading }, dynamicSite),
     ...(blog.faqs?.length > 0 ? [generateFAQSchema(blog.faqs, dynamicSite)] : []),
   ];
 
   const breadcrumbs = [
     { name: "Home", path: "/" },
     { name: "Travel Blog", path: "/blog" },
-    { name: blog.title, path: `/blog/${blog.slug}` },
+    { name: guideHeading, path: `/blog/${blog.slug}` },
   ];
 
   const enquiryPlace = enquiryGuides[blog.slug];
@@ -88,7 +92,9 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   const tripAt = h2s.length >= 3 ? h2s[2] : content.length >= 6 ? Math.floor(content.length * 0.4) : -1;
   let askAt = h2s.length >= 5 ? h2s[4] : content.length >= 10 ? Math.floor(content.length * 0.75) : -1;
   if (askAt === tripAt) askAt = -1;
-  const intro = blog.directAnswer || blog.excerpt;
+  const intro = isSissuDistance
+    ? "Sissu is about 40 km by road from Manali via the Atal Tunnel. Allow about 1–2 hours each way when the road is open. Your starting point, traffic and weather can change the drive time."
+    : blog.directAnswer || blog.excerpt;
   const wa = (text) => `https://wa.me/${(dynamicSite.whatsapp || "916268496389").toString().replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
   const enquiryMessage = enquiryPlace
     ? `Hi Humsafar! I’d like help planning a ${enquiryPlace} trip. My travel month is __, starting city is __, and group size is __.`
@@ -100,7 +106,6 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
     ? ZANSKAR_ENQUIRY
     : enquiryPlace ? LADAKH_ENQUIRY : planner?.hub || packagesHref(place);
   const isSissuItinerary = blog.slug === SISSU_ITINERARY_GUIDE;
-  const sissuMetadata = sissuGuideMetadata[blog.slug];
   // Distinguish informational Manali cost/itinerary guides from the actual bookable
   // package collection. GSC shows these older guides earning package-related
   // impressions; a direct contextual link helps both readers and crawlers.
@@ -201,7 +206,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
           <div className="bg-hero__shade" />
           <div className="bg-hero__in">
             <span className="bg-pill"><GIcon name="pin" size={15} stroke={2} />{blog.category || "Travel Guide"}</span>
-            <h1 className="speakable">{blog.title}</h1>
+            <h1 className="speakable">{guideHeading}</h1>
             <div className="bg-meta">
               {blog.readTime && <span><GIcon name="clock" size={16} />{blog.readTime} min read</span>}
               {blog.author && <span><GIcon name="user" size={16} />{blog.author}</span>}
@@ -284,8 +289,13 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
             <div>
               {intro && (
                 <section className="bg-intro">
-                  <h2 className="bg-h2">{place ? `Discover the Magic of ${place}` : "Discover the Magic"}</h2>
+                  <h2 className="bg-h2">{isSissuDistance ? "How far is Sissu from Manali?" : place ? `Discover the Magic of ${place}` : "Discover the Magic"}</h2>
                   <p className="speakable">{intro}</p>
+                  {isSissuDistance && (
+                    <p>
+                      See the <a href="https://hpforest.gov.in/storage/files/1/pdf/Revised%20Master%20Plan%20Report%2017.09.2024.pdf#page=508">Himachal Pradesh ecotourism report</a> for the route distance and check the <a href="https://hplahaulspiti.nic.in/road-status/">district road status</a> before leaving Manali.
+                    </p>
+                  )}
                 </section>
               )}
 
@@ -350,7 +360,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
 
           {/* ---------- The full guide ---------- */}
           <article id="guide" className="bg-article" itemScope itemType="https://schema.org/BlogPosting">
-            <meta itemProp="headline" content={blog.title} />
+            <meta itemProp="headline" content={guideHeading} />
             <meta itemProp="datePublished" content={blog.publishedAt || ""} />
             <meta itemProp="dateModified" content={blog.updatedAt || blog.publishedAt || ""} />
             <span itemProp="author" itemScope itemType="https://schema.org/Organization" hidden><meta itemProp="name" content={blog.author || "Humsafar Community"} /></span>
