@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import useAutoplay, { advanceTrack, PauseButton } from "../lib/useAutoplay";
 
 // Horizontal scroll-snap track with round prev/next buttons. Used by Attractions and Reviews.
-export default function Carousel({ title, subtitle, children, action, label, autoplay = 0 }) {
+export default function Carousel({ title, subtitle, children, action, label, autoplay = 0, controls = true }) {
   const ref = useRef(null);
   const auto = useAutoplay({ enabled: autoplay > 0, interval: autoplay || 4000, tick: () => advanceTrack(ref.current) });
   const [can, setCan] = useState({ prev: false, next: true });
@@ -50,22 +50,24 @@ export default function Carousel({ title, subtitle, children, action, label, aut
           <h2 className="hc-h" style={{ fontSize: "clamp(22px, 4.5vw, 40px)", color: "#0e1117", margin: 0, lineHeight: 1.1 }}>{title}</h2>
           {subtitle && <p className="hc-sub" style={{ margin: "8px 0 0", color: "#64748b", fontSize: 16 }}>{subtitle}</p>}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {auto.canAuto && <PauseButton paused={auto.userPaused} onClick={auto.toggle} label={label || title} />}
-          {arrow(-1, can.prev, "Previous")}
-          {arrow(1, can.next, "Next")}
-          {action}
-        </div>
+        {(controls || action) && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            {controls && auto.canAuto && <PauseButton paused={auto.userPaused} onClick={auto.toggle} label={label || title} />}
+            {controls && arrow(-1, can.prev, "Previous")}
+            {controls && arrow(1, can.next, "Next")}
+            {action}
+          </div>
+        )}
       </div>
       <div
         ref={ref}
         tabIndex={0}
         style={{ display: "flex", gap: 20, overflowX: "auto", scrollSnapType: "x mandatory", paddingBottom: 6, scrollbarWidth: "none", outlineOffset: 4 }}
-        className="hc-track"
+        className={controls ? "hc-track" : "hc-track hc-swipe"}
       >
         {children}
       </div>
-      <style jsx global>{`.hc-track::-webkit-scrollbar{display:none}.hc-track>*{scroll-snap-align:start;flex-shrink:0}@media(max-width:700px){.hc-pause{width:36px!important;height:36px!important}.hc-track{gap:12px!important}.hc-sub{font-size:13px!important;margin-top:4px!important}.hc-btn{width:36px!important;height:36px!important}.hc-btn svg{width:14px;height:14px}}`}</style>
+      <style jsx global>{`.hc-track::-webkit-scrollbar{display:none}.hc-track>*{scroll-snap-align:start;flex-shrink:0}@media(hover:hover) and (pointer:fine){.hc-swipe{scrollbar-width:thin!important}.hc-swipe::-webkit-scrollbar{display:block;height:8px}.hc-swipe::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px}}@media(max-width:700px){.hc-pause{width:36px!important;height:36px!important}.hc-track{gap:12px!important}.hc-sub{font-size:13px!important;margin-top:4px!important}.hc-btn{width:36px!important;height:36px!important}.hc-btn svg{width:14px;height:14px}}`}</style>
     </section>
   );
 }

@@ -5,6 +5,7 @@ import { figure } from "../lib/figure";
 import SEOHead from "../components/SEOHead";
 import HeroBanner from "../components/HeroBanner";
 import DestinationCards from "../components/DestinationCards";
+import TripFinder, { availablePlaces, matchesPlace } from "../components/TripFinder";
 import TourCard from "../components/TourCard";
 import Navbar from "../components/Navbar";
 import BlogCard from "../components/BlogCard";
@@ -30,7 +31,7 @@ import {
 
 export default function HomePage({ tours = [], blogs = [], banners = [], destinations = [], videos = [], reviews = [], site: freshSite, seo: seoData }) {
   const dynamicSite = freshSite?.whatsapp ? freshSite : (SITE || { name: "Humsafar Community", whatsapp: "916268496389" });
-  const [selectedRegion, setSelectedRegion] = useState("all");
+  const [selectedPlace, setSelectedPlace] = useState("all");
   const [selectedType, setSelectedType] = useState("all");
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -44,7 +45,7 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
   const filtered = (tours || []).filter(
     (t) =>
       t &&
-      (selectedRegion === "all" || t.region === selectedRegion) &&
+      matchesPlace(t, selectedPlace) &&
       (selectedType === "all" || t.type === selectedType)
   );
   
@@ -54,7 +55,7 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
 
   const internationalTours = (tours || []).filter((t) => t?.region === "international").slice(0, 4);
 
-  const isDefault = selectedRegion === "all" && selectedType === "all";
+  const isDefault = selectedPlace === "all" && selectedType === "all";
 
   // AEO: Homepage FAQs for "People Also Ask"
   const homepageFAQs = dynamicSite.faqs?.length > 0 ? dynamicSite.faqs : [
@@ -124,14 +125,7 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
     new Set((tours || []).map((t) => String(t?.location || "").split(",")[0].trim().toLowerCase()).filter(Boolean)).size
   );
 
-  const regions = [
-    { id: "all", label: "All Destinations" },
-    { id: "himachal", label: "Himachal Pradesh" },
-    { id: "uttarakhand", label: "Uttarakhand" },
-    { id: "rajasthan", label: "Rajasthan" },
-    { id: "international", label: "International" },
-    { id: "other", label: "Rest of India" },
-  ];
+  const places = availablePlaces(tours);
 
   const types = [
     { id: "all", label: "All Types" },
@@ -175,122 +169,23 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
         </div>
       </section>
 
-      {/* ── FILTER BAR ───────────────────────────────────────────── */}
-      <div style={{ width: "100%", padding: "0 24px", boxSizing: "border-box" }}>
-        <div
-          className="filter-strip-card"
-          style={{
-            background: "#fff",
-            borderRadius: 20,
-            margin: "-32px auto 0",
-            maxWidth: 1156, // 1100 content + 28*2 padding
-            width: "100%",
-            padding: "24px 28px",
-            boxShadow: "0 12px 40px rgba(0,0,0,0.12)",
-            border: "1px solid #e2e8f0",
-            position: "relative",
-            zIndex: 20,
-            boxSizing: "border-box"
-          }}
-        >
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "24px 60px" }}>
-            <div>
-              <p
-                style={{
-                  fontSize: 10,
-                  fontWeight: 800,
-                  color: "#64748b",
-                  textTransform: "uppercase",
-                  letterSpacing: 2,
-                  marginBottom: 11,
-                  fontFamily: "Plus Jakarta Sans, sans-serif",
-                }}
-              >
-                Destination
-              </p>
-              <div className="filter-scroll-container">
-                <div style={{ display: "flex", gap: 8 }} className="filter-inner">
-                  {regions.map((r) => (
-                    <button
-                      key={r.id}
-                      onClick={() => setSelectedRegion(r.id)}
-                      aria-pressed={selectedRegion === r.id}
-                      style={{
-                        padding: "8px 16px",
-                        borderRadius: 12,
-                        border: `1.5px solid ${selectedRegion === r.id ? "#064e3b" : "#e2e8f0"}`,
-                        background:
-                          selectedRegion === r.id ? "#064e3b" : "#f8fafc",
-                        color:
-                          selectedRegion === r.id ? "#fff" : "#475569",
-                        cursor: "pointer",
-                        fontSize: 13,
-                        fontWeight: 700,
-                        transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-                        fontFamily: "Plus Jakarta Sans, sans-serif",
-                        whiteSpace: "nowrap",
-                        boxShadow: selectedRegion === r.id ? "0 4px 14px rgba(6, 78, 59, 0.2)" : "none",
-                      }}
-                    >
-                      {r.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div>
-              <p
-                style={{
-                  fontSize: 10,
-                  fontWeight: 800,
-                  color: "#64748b",
-                  textTransform: "uppercase",
-                  letterSpacing: 2,
-                  marginBottom: 11,
-                  fontFamily: "Plus Jakarta Sans, sans-serif",
-                }}
-              >
-                Experience
-              </p>
-              <div className="filter-scroll-container">
-                <div style={{ display: "flex", gap: 8 }} className="filter-inner">
-                  {types.map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => setSelectedType(t.id)}
-                      aria-pressed={selectedType === t.id}
-                      style={{
-                        padding: "8px 16px",
-                        borderRadius: 12,
-                        border: `1.5px solid ${selectedType === t.id ? "#064e3b" : "#e2e8f0"}`,
-                        background:
-                          selectedType === t.id ? "#064e3b" : "#f8fafc",
-                        color:
-                          selectedType === t.id ? "#fff" : "#475569",
-                        cursor: "pointer",
-                        fontSize: 13,
-                        fontWeight: 700,
-                        transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-                        fontFamily: "Plus Jakarta Sans, sans-serif",
-                        whiteSpace: "nowrap",
-                        boxShadow: selectedType === t.id ? "0 4px 14px rgba(6, 78, 59, 0.2)" : "none",
-                      }}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* ── TRIP FINDER ──────────────────────────────────────────── */}
+      <TripFinder
+        places={places}
+        types={types}
+        place={selectedPlace}
+        type={selectedType}
+        onPlace={setSelectedPlace}
+        onType={setSelectedType}
+        count={filtered.length}
+      />
 
       {/* ── NUMBERS STRIP (from CMS) ──────────────────────────────── */}
 
       {/* ── TOURS SECTION ────────────────────────────────────────── */}
       <main className="hp-main">
         <section
+          id="tour-packages"
           aria-label="Tour packages"
           style={{ padding: "60px 24px", background: "#fff" }}
         >
@@ -318,8 +213,8 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
                   }}
                 >
                   Filtered by:{" "}
-                  {selectedRegion !== "all" &&
-                    regions.find((r) => r.id === selectedRegion)?.label}
+                  {selectedPlace !== "all" &&
+                    places.find((p) => p.id === selectedPlace)?.label}
                   {selectedType !== "all" &&
                     ` · ${types.find((t) => t.id === selectedType)?.label}`}
                 </p>
