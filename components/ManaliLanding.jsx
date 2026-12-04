@@ -35,6 +35,16 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   const hasDelhiPackage = tours.some((tour) => tour.slug === DELHI_GROUP_TOUR);
   const hasSissuPackage = tours.some((tour) => tour.slug === SISSU_TOUR);
   const hasComparison = !c && tours.length > 0;
+  const groupPrices = tours
+    .filter((tour) => tour.type === "group")
+    .map((tour) => Number(tour.price))
+    .filter((price) => Number.isFinite(price) && price > 0);
+  const groupStartingPrice = !c && groupPrices.length
+    ? `₹${Math.min(...groupPrices).toLocaleString("en-IN")}`
+    : "";
+  const hubTitle = groupStartingPrice
+    ? `Manali Tour Packages from ${groupStartingPrice} | Humsafar Community`
+    : "Manali Tour Packages with Prices | Humsafar Community";
 
   const faqs = [
     {
@@ -83,7 +93,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   return (
     <>
       <SEOHead
-        title={isBangalore ? "Manali Tour Packages from Bangalore | Delhi Pickup & Prices" : isMumbaiOrPune ? `Manali Tour Packages from ${c.name} | Join from Delhi` : c ? `Manali Tour Packages${from} | Prices, Dates & Itineraries | Humsafar` : "Manali Tour Packages with Prices | Humsafar Community"}
+        title={isBangalore ? "Manali Tour Packages from Bangalore | Delhi Pickup & Prices" : isMumbaiOrPune ? `Manali Tour Packages from ${c.name} | Join from Delhi` : c ? `Manali Tour Packages${from} | Prices, Dates & Itineraries | Humsafar` : hubTitle}
         description={
           isBangalore
             ? "Compare Manali tour packages from Bangalore via Delhi. Explore group itineraries, prices, inclusions and pickup details. Flights to Delhi are separate unless stated." 
@@ -91,7 +101,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             ? `Compare Manali group tour packages from ${c.name} via Delhi. Review available itineraries, Delhi pickup details, per-person prices and exclusions. Travel to Delhi is separate.`
             : c
             ? `Manali group tour packages${from}: fly to Delhi, join a weekly batch and travel with a trip captain. Compare itineraries, prices and dates.`
-            : "Compare Manali tour package prices, pickup cities, itineraries and inclusions. Explore Delhi departures and trips for couples, and check availability."
+            : `Compare Manali tour packages${groupStartingPrice ? ` from ${groupStartingPrice} per person` : ""}. See Delhi departures, pickup details, inclusions and trips for couples.`
         }
         keywords={`Manali tour packages${from}, Manali group tour${from}, Manali trip package prices, Manali itinerary`}
         url={path}
@@ -107,7 +117,10 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
           <div style={section}>
             <h1 style={{ color: "#fff", fontSize: "clamp(30px, 7vw, 54px)", marginBottom: 16 }}>Manali Tour Packages{from}: Prices, Itineraries & Dates</h1>
             <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.7, color: "rgba(255,255,255,0.92)", maxWidth: 680, marginBottom: 28 }}>
-              {c ? c.intro : "Compare Manali trips by starting city, number of nights and price. Open each itinerary for transport, accommodation and sightseeing details, then ask about availability for your dates."}
+              {c ? c.intro : <>
+                {groupStartingPrice && <>Group trips from <strong>{groupStartingPrice} per person</strong>. </>}
+                Compare pickup cities, itineraries and trip lengths. Open a package for inclusions and check availability for your dates.
+              </>}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <a href={hasComparison ? "#compare-prices" : "#packages"} style={{ ...btn, background: "#fff", color: "#064e3b" }}>Compare packages & prices</a>
