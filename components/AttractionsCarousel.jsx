@@ -22,7 +22,7 @@ const Ic = ({ d, size = 18, sw = 2.6 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
 
-export default function AttractionsCarousel({ attractions = [], tourSlug, title = "Attractions", subtitle = "Tap a stop to explore it. Every stop is in the itinerary PDF; add some to choose just those." }) {
+export default function AttractionsCarousel({ attractions = [], tourSlug, title = "Attractions", subtitle = "Swipe to see the stops. Tap one to explore it." }) {
   const router = useRouter();
   const slug = tourSlug || (router && router.query && router.query.slug) || "";
   const items = (attractions || []).filter((a) => a && a.name);
@@ -73,7 +73,7 @@ export default function AttractionsCarousel({ attractions = [], tourSlug, title 
 
   return (
     <>
-      <Carousel title={title} subtitle={subtitle} autoplay={isOpen ? 0 : 4500} label={title}>
+      <Carousel title={title} subtitle={subtitle} controls={false} label={title}>
         {items.map((a, i) => {
           const on = sel.has(i);
           return (
@@ -81,11 +81,6 @@ export default function AttractionsCarousel({ attractions = [], tourSlug, title 
               {a.image && <Image src={a.image} alt={a.name || "Attraction"} fill sizes="(max-width: 640px) 78vw, 290px" style={{ objectFit: "cover" }} className="as-img" />}
               <span aria-hidden="true" className="as-shade" />
               <button type="button" className="as-open" onClick={() => setOpen(i)} aria-haspopup="dialog" aria-label={`Open ${niceName(a.name)}`} />
-              {canPick && (
-                <button type="button" className={`as-add${on ? " on" : ""}`} onClick={() => toggle(i)} aria-pressed={on} aria-label={on ? `Remove ${niceName(a.name)} from PDF` : `Add ${niceName(a.name)} to PDF`}>
-                  <Ic d={on ? P.check : P.plus} />
-                </button>
-              )}
               <div className="as-body">
                 <strong>{niceName(a.name)}</strong>
                 {a.description && <span className="as-desc">{a.description}</span>}
@@ -148,10 +143,6 @@ export default function AttractionsCarousel({ attractions = [], tourSlug, title 
         .as-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.86) 0%, rgba(0,0,0,.38) 40%, rgba(0,0,0,0) 64%); pointer-events: none; }
         .as-open { position: absolute; inset: 0; z-index: 1; background: transparent; border: 0; cursor: pointer; border-radius: 22px; }
         .as-open:focus-visible { outline: 3px solid var(--tp-accent, #d9561a); outline-offset: -3px; }
-        .as-add { position: absolute; top: 12px; right: 12px; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; color: #0f172a; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.28); transition: transform .2s, background .2s, color .2s; }
-        .as-add:hover { transform: scale(1.1); }
-        .as-add.on { background: var(--tp-accent, #d9561a); color: #fff; }
-        .as-add:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
         .as-body { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(12px, 3vw, 20px); color: #fff; pointer-events: none; }
         .as-body strong { display: block; font-size: clamp(16px, 4.6vw, 22px); line-height: 1.15; margin-bottom: 6px; }
         .as-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: clamp(12px, 3.3vw, 14px); line-height: 1.4; color: rgba(255,255,255,.92); }
