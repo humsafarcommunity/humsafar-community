@@ -121,7 +121,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
   }
   const galleryImages = (tour.gallery || []).filter(Boolean).map((src, i) => ({ src, alt: `${tour.title} traveller photo ${i + 1}` }));
   const itineraryDays = (tour.itinerary || []).map((day, i) => ({
-    badge: `D${day.day || i + 1}`,
+    badge: `D${day.day ?? i + 1}`,
     title: day.title,
     subtitle: day.meals ? `Meals: ${day.meals}` : undefined,
     points: String(day.desc || "")
@@ -133,7 +133,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
   const hasIncl = (tour.inclusions || []).length > 0 || (tour.exclusions || []).length > 0;
   const tabs = [
     cleanHighlights.length > 0 && { id: "highlights", label: "Highlights" },
-    itineraryDays.length > 0 && { id: "itinerary", label: `Itinerary (${itineraryDays.length}D)` },
+    itineraryDays.length > 0 && { id: "itinerary", label: "Itinerary" },
     hasIncl && { id: "inclusions", label: "Inclusions" },
     galleryImages.length > 0 && { id: "photos", label: `Photos (${galleryImages.length})` },
     faqs?.length > 0 && { id: "faqs", label: "FAQs" },
