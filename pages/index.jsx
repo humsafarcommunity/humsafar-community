@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { figure } from "../lib/figure";
+import { SISSU_ITINERARY } from "../lib/destinationGrowth";
 import SEOHead from "../components/SEOHead";
 import HeroBanner from "../components/HeroBanner";
 import DestinationCards from "../components/DestinationCards";
@@ -763,7 +764,12 @@ export async function getStaticProps() {
     seoDesc: t.seoDesc || "",
   }));
 
-  const blogs = (data.BLOGS || []).slice(0, 3).map(b => ({
+  const allBlogs = data.BLOGS || [];
+  const featuredGuide = allBlogs.find((blog) => blog.slug === SISSU_ITINERARY);
+  const homepageGuides = featuredGuide
+    ? [featuredGuide, ...allBlogs.filter((blog) => blog.slug !== SISSU_ITINERARY)]
+    : allBlogs;
+  const blogs = homepageGuides.slice(0, 3).map(b => ({
     _id: b._id || b.id || b.slug,
     title: b.title || "",
     slug: b.slug || "",
