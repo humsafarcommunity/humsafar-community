@@ -6,7 +6,9 @@ module.exports = {
   siteUrl: "https://www.humsafarcommunity.com",
   generateRobotsTxt: false, // We have our own custom robots.txt
   generateIndexSitemap: true,
-  additionalSitemaps: ["https://www.humsafarcommunity.com/sitemap-content.xml"],
+  robotsTxtOptions: {
+    additionalSitemaps: ["https://www.humsafarcommunity.com/sitemap-content.xml"],
+  },
   changefreq: "weekly",
   priority: 0.7,
   sitemapSize: 7000,
@@ -20,6 +22,7 @@ module.exports = {
     "/500",
     "/search",
     "/search/*",
+    "/sitemap-content.xml",
     "/crm",
     "/crm/*",
     "/private",
