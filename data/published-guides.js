@@ -85,7 +85,49 @@ const guides = [
   ...guide,
 }));
 
+const manaliWinterGuide = {
+  slug: "manali-in-winter-dec-feb-snow-temperature-and-what-to-pack",
+  title: "Manali in Winter: Where to Look for Snow and What to Pack",
+  seoTitle: "Manali in Winter: Where to Look for Snow and What to Pack",
+  seoDesc: "Plan a winter weekend in Manali with a flexible day for Solang Valley or Sissu. See what to pack and where to check road access before you leave.",
+  excerpt: "Base yourself in Manali and keep one day flexible for Solang Valley or Sissu. Check road access before you set out, and have a plan for a day in town.",
+  directAnswer: "For a winter weekend, spend one day in Manali and keep another flexible for Solang Valley or Sissu. Check the weather and road access before setting out. Pack thermal layers, a waterproof jacket and boots with grip for wet or icy ground.",
+  coverImage: "https://upload.wikimedia.org/wikipedia/commons/a/a7/View_of_Solang_Valley_in_Winter.jpg",
+  coverImageAlt: "Snow-covered slopes in Solang Valley near Manali in winter",
+  coverImageCredit: {
+    author: "Astajyoti1",
+    source: "https://commons.wikimedia.org/wiki/File:View_of_Solang_Valley_in_Winter.jpg",
+  },
+  updatedAt: "2026-12-05T07:09:06Z",
+  readTime: 3,
+  content: [
+    heading("How to spend two winter days in Manali"),
+    paragraph("Spend your first day in town. Walk around Old Manali or visit Hadimba Temple if paths are clear, and leave time for a hot lunch. Book a stay you would be happy to spend time in if the weather turns. Ask the hotel about room heating and whether a taxi can reach the entrance."),
+    paragraph("Keep day two for Solang Valley or Sissu. Start with Solang if you want a shorter outing. Consider Sissu through the Atal Tunnel if your driver confirms the route is open in both directions. If access changes, use the day for Manali instead. Read our [Atal Tunnel and Sissu day-trip guide](/blog/atal-tunnel-and-sissu-day-trip-from-manali-complete-guide) for the route and stops."),
+    heading("Does it snow in Manali town?"),
+    paragraph("[Himachal Tourism lists December through February as winter](https://himachaltourism.gov.in/destination/winter/). Snow on your dates can vary between Manali town and higher places such as Solang Valley. Before booking a trip built around snow, ask your hotel or driver where visitors have seen snow recently and which places vehicles are currently reaching."),
+    heading("Check the route before leaving"),
+    paragraph("Check the [IMD Shimla forecast](https://mausam.imd.gov.in/shimla/) and the [Lahaul and Spiti district road status](https://hplahaulspiti.nic.in/road-status/). On the morning of the trip, ask your driver about the exact stretch you plan to use, any vehicle restrictions and when you need to turn back. Check access to Rohtang Pass separately from the Atal Tunnel route. Keep time in hand before your return bus if you're travelling after a spell of snow."),
+    heading("What to actually pack"),
+    list(
+      "Wear a thermal base layer, a fleece or wool mid-layer and a windproof, waterproof jacket.",
+      "Pack waterproof footwear with grip and bring spare socks for slush. If you plan to rent boots, check sizes and availability before counting on them.",
+      "Carry warm gloves, a hat and sunglasses. Keep a dry layer handy for the ride back."
+    ),
+    paragraph("If you would like transport and stays arranged, [compare Manali tour packages](/manali-tour-packages) and ask which stops can be swapped if a road closes. For a longer gear checklist, see our [detailed Manali winter packing guide](/blog/manali-in-winter-2026-snow-temperature-and-complete-packing-guide)."),
+  ],
+};
+
 export function withPublishedGuides(blogs) {
   const existingSlugs = new Set(blogs.map(({ slug }) => slug));
-  return [...guides.filter(({ slug }) => !existingSlugs.has(slug)), ...blogs];
+  const revisedBlogs = blogs.map((blog) => {
+    if (blog.slug !== manaliWinterGuide.slug) return blog;
+
+    // Let later changes published in Sanity take precedence over this revision.
+    const lastUpdated = Date.parse(blog._updatedAt || blog.updatedAt);
+    if (lastUpdated > Date.parse(manaliWinterGuide.updatedAt)) return blog;
+
+    return { ...blog, ...manaliWinterGuide };
+  });
+  return [...guides.filter(({ slug }) => !existingSlugs.has(slug)), ...revisedBlogs];
 }
