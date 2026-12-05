@@ -17,6 +17,12 @@ const guides = [
     seoTitle: "Best Time to Visit Ladakh | First-Trip Guide",
     seoDesc: "Compare Ladakh in summer, autumn, spring and winter. Choose a month for Leh, Nubra and Pangong, and check what access and acclimatization require.",
     excerpt: "June through August is a practical starting point for a first trip. Compare the seasons, then plan around current road access and time to acclimatize in Leh.",
+    coverImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Leh_Palace_-_Leh_-_Ladakh_-_View_from_Shanti_Stupa.jpg/1280px-Leh_Palace_-_Leh_-_Ladakh_-_View_from_Shanti_Stupa.jpg",
+    coverImageAlt: "Leh Palace above the city of Leh, seen from Shanti Stupa in Ladakh",
+    coverImageCredit: {
+      author: "Sumit Das",
+      source: "https://commons.wikimedia.org/wiki/File:Leh_Palace_-_Leh_-_Ladakh_-_View_from_Shanti_Stupa.jpg",
+    },
     tags: ["Ladakh", "Leh", "Seasonal travel"],
     readTime: 5,
     content: [
@@ -41,6 +47,12 @@ const guides = [
     seoTitle: "Zanskar Valley Travel Guide | Padum & Karsha",
     seoDesc: "Plan a Zanskar Valley trip around Padum, Karsha and Sani. See a flexible itinerary, what to check on the approach from Kargil and how to enquire.",
     excerpt: "Base your Zanskar trip in Padum, with time for Karsha and Sani. Check the Kargil approach before booking transport and leave a buffer for road changes.",
+    coverImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Karsha_Monestry.jpg/1280px-Karsha_Monestry.jpg",
+    coverImageAlt: "White buildings of Karsha Monastery above the Padum Valley in Zanskar",
+    coverImageCredit: {
+      author: "Darshan Ganapathy",
+      source: "https://commons.wikimedia.org/wiki/File:Karsha_Monestry.jpg",
+    },
     tags: ["Zanskar", "Padum", "Karsha"],
     readTime: 5,
     content: [

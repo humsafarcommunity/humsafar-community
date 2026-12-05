@@ -319,6 +319,9 @@ export default function TourCard({ tour, site }) {
               ₹{displayPrice.toLocaleString("en-IN")}{" "}
               <span style={{ fontSize: 11, fontWeight: 500, color: "rgba(255,235,218,0.85)", letterSpacing: 0 }}>{isManaliCouple ? "for two" : "/ person"}</span>
             </div>
+            {!isManaliCouple && tour.taxNote && (
+              <div style={{ fontSize: 11, color: "rgba(255,235,218,0.85)", fontFamily: FONT }}>{tour.taxNote}</div>
+            )}
           </div>
           <div className="tc-actions" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Link

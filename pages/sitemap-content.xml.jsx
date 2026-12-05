@@ -29,10 +29,22 @@ function isoDate(value) {
   return Number.isNaN(date.valueOf()) ? null : date.toISOString();
 }
 
-function urlEntry(path, date) {
+function imageEntry(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const image = new URL(value, ORIGIN);
+    return image.protocol === "https:"
+      ? `<image:image><image:loc>${escapeXml(image.href)}</image:loc></image:image>`
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+function urlEntry(path, { date, image }) {
   const absolute = new URL(path, ORIGIN);
   const lastmod = isoDate(date);
-  return `  <url><loc>${escapeXml(absolute.toString())}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`;
+  return `  <url><loc>${escapeXml(absolute.toString())}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}${imageEntry(image)}</url>`;
 }
 
 export default function CmsSitemap() {
@@ -42,23 +54,26 @@ export default function CmsSitemap() {
 export async function getServerSideProps({ res }) {
   try {
     const { BLOGS = [], TOURS = [] } = await getFreshData();
-    const paths = new Map();
+    const paths = new Map([["/packages", {}]]);
 
     for (const blog of BLOGS) {
       if (!blog?.title || !validSlug(blog.slug)) continue;
       const path = `/blog/${encodeURIComponent(blog.slug)}`;
-      paths.set(path, blog.updatedAt || blog.publishedAt || blog._updatedAt || null);
+      paths.set(path, {
+        date: blog.updatedAt || blog.publishedAt || blog._updatedAt,
+        image: blog.coverImage,
+      });
     }
     for (const tour of TOURS) {
       if (!tour?.title || !validSlug(tour.slug)) continue;
       const path = `/packages/${encodeURIComponent(tour.slug)}`;
-      paths.set(path, tour.updatedAt || tour._updatedAt || null);
+      paths.set(path, { date: tour.updatedAt || tour._updatedAt, image: tour.img });
     }
 
     const xml = [
       '<?xml version="1.0" encoding="UTF-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      ...[...paths.entries()].map(([path, date]) => urlEntry(path, date)),
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+      ...[...paths.entries()].map(([path, entry]) => urlEntry(path, entry)),
       "</urlset>",
     ].join("\n");
 

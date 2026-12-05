@@ -32,7 +32,7 @@ export default function BlogCard({ blog, site }) {
         <div className="bc-img" style={{ position: 'relative', height: 196, width: '100%' }}>
           <Image
             src={blog.coverImage}
-            alt={blog.title}
+            alt={blog.coverImageAlt || blog.title}
             fill
             quality={60}
             sizes="(max-width: 768px) 100vw, 33vw"

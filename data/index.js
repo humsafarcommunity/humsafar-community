@@ -12,15 +12,32 @@ import { mergeSocials } from "./socials";
 import { youtubeId } from "../lib/youtube";
 import { urlFor } from '../lib/sanity.image';
 import { withPublishedGuides } from "./published-guides";
+import { withLegacyGuideContent } from "./legacy-guide-content";
 import { prepareManaliCoupleTour } from "../lib/manaliCouple";
 
 const staticData = require('./data.json');
+
+function prepareTour(tour) {
+  const prepared = prepareManaliCoupleTour(tour);
+  if (prepared.slug !== "winter-spiti-group-trip-delhi-to-delhi") return prepared;
+
+  // Keep the legacy description focused on the route. The offer supplies the current price.
+  return {
+    ...prepared,
+    directAnswer: (prepared.directAnswer || "").replace(/ starting at ₹16,800 \+ 5% GST per person on triple sharing \(₹18,800 \+ GST double sharing\)/, ""),
+    seoDesc: (prepared.seoDesc || "").replace(/\s+Starts at ₹17,?500 \+ GST\.$/, ""),
+  };
+}
+
 export const SITE = {
   ...staticData.SITE,
   whatsapp: (staticData.SITE.whatsapp || "916268496389").toString().replace(/\D/g, "")
 };
-export const TOURS = staticData.TOURS.map(prepareManaliCoupleTour);
-export const BLOGS = withPublishedGuides(staticData.BLOGS || []);
+export const TOURS = staticData.TOURS.map(prepareTour);
+export const BLOGS = withPublishedGuides((staticData.BLOGS || []).map((blog) => ({
+  ...blog,
+  content: withLegacyGuideContent(blog.slug, blog.content || []),
+})));
 export const BANNERS = staticData.BANNERS;
 export const REVIEWS = staticData.REVIEWS;
 
@@ -46,7 +63,7 @@ export async function getFreshData() {
         ...,
         "relatedTourSlugs": relatedTours[]->slug.current,
         "slug": slug.current,
-        "coverImage": coverImage // Get full object for builder
+        coverImage
       },
       "DESTINATIONS": *[_type == "destination" && defined(image)] | order(order asc) { _id, name, group, region, link, textColor, "image": image, "alt": image.alt },
       "REVIEWS": *[_type == "review" && defined(text)] | order(featured desc, _createdAt desc)[0...40] { _id, author, city, trip, rating, text, date, source, "photo": photo, "tourSlug": tour->slug.current },
@@ -60,7 +77,7 @@ export async function getFreshData() {
     // Merge logic: Use Sanity data if it exists, otherwise use staticData
     // Ensure TOURS and BLOGS are arrays and only contain items with string slugs
     const tours = (sanityData.TOURS || []).map(t => ({
-      ...prepareManaliCoupleTour(t),
+      ...prepareTour(t),
       img: t.img ? urlFor(t.img) : (typeof t.img === 'string' ? t.img : ""),
       gallery: (t.gallery || []).map(g => urlFor(g)),
       attractions: (t.attractions || []).filter(a => a && a.name).map(a => ({ name: a.name, description: a.description || "", image: a.image ? urlFor(a.image) : "" })),
@@ -84,8 +101,9 @@ export async function getFreshData() {
           readTime: b.readTime || 5,
           excerpt: b.excerpt || (firstText ? (firstText.slice(0, 160) + "...") : "Read our latest travel guide and plan your next adventure with Humsafar Community."),
           coverImage: b.coverImage ? urlFor(b.coverImage) : "",
+          coverImageAlt: typeof b.coverImage?.alt === "string" ? b.coverImage.alt.trim() : "",
           // Normalize content format
-          content: (b.content || []).map(block => {
+          content: withLegacyGuideContent(b.slug, (b.content || []).map(block => {
             if (!block) return null;
             // Handle images in content
             if (block._type === 'image' || block.type === 'img') {
@@ -121,7 +139,7 @@ export async function getFreshData() {
               return { type: 'para', text };
             }
             return block;
-          }).filter(Boolean)
+          }).filter(Boolean))
         };
       });
 
@@ -134,6 +152,7 @@ export async function getFreshData() {
     const site = {
       ...staticData.SITE,
       ...sanityData.SITE,
+      socials: mergeSocials(sanityData.SITE?.socials || staticData.SITE.socials),
     };
     
     site.popupImage = sanityData.SITE?.popupImage ? urlFor(sanityData.SITE.popupImage) : "";
@@ -276,12 +295,13 @@ export function generateArticleSchema(blog, site = SITE) {
     "@id": `${site.url}/blog/${blog.slug}`,
     headline: blog.seoTitle || blog.title,
     description: blog.seoDesc || blog.excerpt,
-    image: {
-      "@type": "ImageObject",
-      url: blog.coverImage,
-      width: 1200,
-      height: 630,
-    },
+    ...(blog.coverImage ? {
+      image: {
+        "@type": "ImageObject",
+        url: new URL(blog.coverImage, "https://www.humsafarcommunity.com").toString(),
+        ...(blog.coverImageAlt ? { caption: blog.coverImageAlt } : {}),
+      },
+    } : {}),
     datePublished: blog.publishedAt,
     dateModified: blog.updatedAt || blog.publishedAt,
     author: {

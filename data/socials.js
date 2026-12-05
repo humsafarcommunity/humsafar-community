@@ -8,6 +8,10 @@ export const DEFAULT_SOCIALS = {
 
 export function mergeSocials(cms = {}) {
   const out = { ...DEFAULT_SOCIALS };
-  Object.entries(cms || {}).forEach(([k, v]) => { if (v) out[k] = v; });
+  Object.entries(cms || {}).forEach(([key, value]) => {
+    if (!value) return;
+    if (key === "tripadvisor" && !/^https:\/\/(?:[a-z]+\.)?tripadvisor\.(?:com|in)\//i.test(value)) return;
+    out[key] = value;
+  });
   return out;
 }
