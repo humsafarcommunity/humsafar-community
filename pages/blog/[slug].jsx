@@ -205,6 +205,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
         description={metadata?.description || blog.seoDesc || blog.excerpt}
         keywords={blog.keywords}
         image={blog.coverImage}
+        imageAlt={blog.coverImageAlt}
         url={`/blog/${blog.slug}`}
         type="article"
         publishedAt={blog.publishedAt}
@@ -221,7 +222,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
       <main className="blog-guide">
         {/* ---------- Hero ---------- */}
         <header className={"bg-hero" + (blog.coverImage ? "" : " bg-hero--empty")}>
-          {blog.coverImage && <Image src={blog.coverImage} alt={blog.title} fill priority sizes="100vw" className="bg-hero__img" />}
+          {blog.coverImage && <Image src={blog.coverImage} alt={blog.coverImageAlt || blog.title} fill priority sizes="100vw" className="bg-hero__img" />}
           <div className="bg-hero__shade" />
           <div className="bg-hero__in">
             <span className="bg-pill"><GIcon name="pin" size={15} stroke={2} />{blog.category || "Travel Guide"}</span>
@@ -237,6 +238,12 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
 
         {/* ---------- Intro, photo tiles, things to do + "why Humsafar" card ---------- */}
         <div className="bg-wrap">
+          {blog.coverImageCredit && (
+            <p style={{ color: "#475569", fontSize: 13, marginTop: 12 }}>
+              Cover photo by <a href={blog.coverImageCredit.source}>{blog.coverImageCredit.author}</a> ·{" "}
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Resized and cropped for display
+            </p>
+          )}
           {isSissuItinerary && (
             <section aria-labelledby="sissu-itinerary-summary" style={{ background: "#fff", border: "1px solid #cbd5e1", padding: "18px 22px", borderRadius: 16, margin: "16px 0 22px" }}>
               <h2 id="sissu-itinerary-summary" style={{ color: "#0f172a", fontSize: 21, margin: "0 0 8px" }}>Plan your Atal Tunnel and Sissu day trip</h2>
@@ -464,7 +471,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
 
         {/* ---------- Closing call to action ---------- */}
         <section className="bg-cta" aria-label={enquiryPlace ? "Enquire about your trip" : "Book your trip"}>
-          {blog.coverImage && <Image src={blog.coverImage} alt={blog.title || "Humsafar Community travel guide"} fill sizes="100vw" className="bg-cta__img" />}
+          {blog.coverImage && <Image src={blog.coverImage} alt="" fill sizes="100vw" className="bg-cta__img" />}
           <div className="bg-cta__in">
             <h2>{place ? `Ready to Explore ${place}?` : "Ready for Your Adventure?"}</h2>
             <p>{enquiryPlace ? "Share your travel month, starting city and group size so we can discuss a suitable itinerary." : "Book your trip today and be a part of the Humsafar Community!"}</p>

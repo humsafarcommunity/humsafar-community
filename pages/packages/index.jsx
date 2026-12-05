@@ -7,6 +7,8 @@ import Footer from "../../components/Footer";
 import { getFreshData, SITE } from "../../data";
 import Link from "next/link";
 
+const packageOrigin = "https://www.humsafarcommunity.com";
+
 const destinationGuides = [
   { href: "/manali-tour-packages", label: "Manali tour packages" },
   { href: "/spiti-tour-packages", label: "Spiti Valley tour packages" },
@@ -45,6 +47,17 @@ export default function PackagesPage({ tours, site: freshSite, seo: seoData }) {
         title="Tour Packages in India & Abroad | Humsafar Community"
         description="Compare Humsafar Community tours to Manali, Kasol, Spiti, Uttarakhand, Rajasthan and beyond. View each trip's itinerary, pickup points and starting price."
         keywords="group tours India, travel packages, Humsafar Community tours"
+        schemas={[{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Humsafar Community Tour Packages",
+          itemListElement: tours.map((tour, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: tour.title,
+            url: `${packageOrigin}/packages/${encodeURIComponent(tour.slug)}`,
+          })),
+        }]}
         breadcrumbs={[{ name: "Home", path: "/" }, { name: "Tour Packages", path: "/packages" }]}
         site={dynamicSite}
         seo={seoData}

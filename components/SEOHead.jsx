@@ -2,6 +2,7 @@
 // Shared metadata, canonical URL, social preview and structured data output.
 import Head from "next/head";
 import { SITE } from "../data";
+import seoTitleOverrides from "../data/seo-title-overrides.json";
 import { urlFor } from "../lib/sanity.image";
 
 export default function SEOHead({
@@ -9,6 +10,7 @@ export default function SEOHead({
   description,
   keywords,
   image,
+  imageAlt,
   url,
   type = "website",
   schemas = [],
@@ -38,10 +40,23 @@ export default function SEOHead({
     }
   };
 
-  const metaTitle = title || seo.seoTitle || "Group Tours, Himalayan Treks & Custom Trips in India";
-  const fullTitle = title
-    ? (title.toLowerCase().includes(String(site.name).toLowerCase()) || title.length > 56 ? title : `${title} | ${site.name}`)
-    : `${site.name} — ${metaTitle}`;
+  // Canonical URLs are always clean, same-origin, and without query/hash params.
+  const requestedCanonical = new URL(absoluteUrl(canonical || url || "/"));
+  const canonicalUrl = new URL(requestedCanonical.pathname, siteUrl).toString();
+
+  const brand = String(site.name || "Humsafar Community").trim();
+  const brandAliases = new Set([brand.toLowerCase(), "humsafar", "humsafar community"]);
+  const suppliedTitle = String(title || seo.seoTitle || "Group Tours, Himalayan Treks & Custom Trips in India").trim();
+  const titleParts = suppliedTitle.split(/\s*\|\s*/);
+  const hasLeadingBrand = titleParts.length > 1 && brandAliases.has(titleParts[0].toLowerCase());
+  const unbrandedTitle = titleParts.filter((part) => !brandAliases.has(part.toLowerCase())).join(" | ") || suppliedTitle;
+  const shorterTitle = seoTitleOverrides[requestedCanonical.pathname];
+  const editorialTitle = unbrandedTitle.length > 65 && shorterTitle ? shorterTitle : unbrandedTitle;
+  const brandedTitle = `${editorialTitle} | ${brand}`;
+  const fullTitle = hasLeadingBrand
+    ? `${brand} | ${editorialTitle}`
+    : brandedTitle.length <= 65 ? brandedTitle : editorialTitle;
+  const imageDescription = typeof imageAlt === "string" && imageAlt.trim() ? imageAlt.trim() : editorialTitle;
 
   // Keep the search description concise and free of markup.
   const tidy = (v) => {
@@ -58,11 +73,6 @@ export default function SEOHead({
 
   const metaDescription = tidy(description || seo.seoDescription) || "Explore group tours, Himalayan treks and custom trips across India with Humsafar Community.";
   const metaKeywords = keywords || seo.seoKeywords;
-  const fullUrl = absoluteUrl(url || "/");
-  // Canonical URLs are always clean, same-origin, and without query/hash params.
-  // Keep the original pathname, including dynamic blog/package slugs.
-  const requestedCanonical = new URL(absoluteUrl(canonical || url || "/"));
-  const canonicalUrl = new URL(requestedCanonical.pathname, siteUrl).toString();
   const cmsOgImage = seo.ogImage ? urlFor(seo.ogImage) : null;
   const ogImage = absoluteUrl(image || cmsOgImage || site.defaultOGImage, "/og-default.png");
   const favicon = "/favicon.ico";
@@ -90,7 +100,7 @@ export default function SEOHead({
       <meta property="og:type" content={type} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={ogImage} />
-      <meta property="og:image:alt" content={title || metaTitle} />
+      <meta property="og:image:alt" content={imageDescription} />
       <meta property="og:site_name" content={site.name} />
       <meta property="og:locale" content="en_IN" />
 
@@ -99,6 +109,7 @@ export default function SEOHead({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={metaDescription} />
       <meta name="twitter:image" content={ogImage} />
+      <meta name="twitter:image:alt" content={imageDescription} />
 
       {type === "article" && publishedAt && (
         <>

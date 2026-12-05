@@ -178,7 +178,7 @@ export default function HeroBanner({ banners = [], tours = [], site = {}, destin
             {active ? (
               <span className="hb-poster" key={`poster-${active.key}`}>
                 <span className="hb-kicker">Explore the <span className="hb-magic">magic</span> of</span>
-                <Link href={active.href} className="hb-title" onClick={() => track("hero_destination_click", { event_label: active.key })}>{active.name}</Link>
+                <Link href={active.href} prefetch={false} className="hb-title" onClick={() => track("hero_destination_click", { event_label: active.key })}>{active.name}</Link>
                 <span className="hb-curated">{active.count} group trip{active.count > 1 ? "s" : ""} to choose from</span>
               </span>
             ) : (
@@ -206,7 +206,7 @@ export default function HeroBanner({ banners = [], tours = [], site = {}, destin
 
           {active && (
             <div className="hb-ctas">
-              <Link href={active.href} className="hb-cta" onClick={() => track("hero_destination_click", { event_label: active.key })}>View {active.name} packages →</Link>
+              <Link href={active.href} prefetch={false} className="hb-cta" onClick={() => track("hero_destination_click", { event_label: active.key })}>View {active.name} packages →</Link>
               {active.from > 0 && <span className="hb-from">From ₹{active.from.toLocaleString("en-IN")} / person</span>}
               {slides.length > 1 && (
                 <span className="hb-dots" role="group" aria-label="Choose destination">

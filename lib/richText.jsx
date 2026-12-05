@@ -1,4 +1,19 @@
 import Link from "next/link";
+import blogRedirects from "../data/blog-redirects.json";
+
+const siteOrigin = "https://www.humsafarcommunity.com";
+
+function currentBlogLink(href) {
+  try {
+    const url = new URL(href, siteOrigin);
+    const siteHosts = ["humsafarcommunity.com", "www.humsafarcommunity.com"];
+    if (!siteHosts.includes(url.hostname)) return href;
+    const path = blogRedirects[url.pathname.replace(/\/$/, "")];
+    return path ? `${path}${url.search}${url.hash}` : href;
+  } catch {
+    return href;
+  }
+}
 
 const headingId = (t) => String(t || "").replace(/\*\*|__|\*/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/^\s*\d+[.)]\s*/, "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
@@ -15,8 +30,8 @@ export function inline(text, keyPrefix = "i") {
     if (/^\*[^*\s][^*]*\*$/.test(p)) return <em key={key}>{p.slice(1, -1)}</em>;
     const link = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (link) {
-      const href = link[2];
-      const internal = href.startsWith("/");
+      const href = currentBlogLink(link[2]);
+      const internal = href.startsWith("/") && !href.startsWith("//");
       return internal
         ? <Link key={key} href={href} style={{ color: "#047857", textDecoration: "underline" }}>{link[1]}</Link>
         : <a key={key} href={href} target="_blank" rel="noopener noreferrer" style={{ color: "#047857", textDecoration: "underline" }}>{link[1]}</a>;

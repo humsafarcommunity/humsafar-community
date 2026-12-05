@@ -523,7 +523,7 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
                   gap: 24,
                 }}
               >
-                {blogs.slice(0, 3).map((blog, idx) => (
+                {blogs.map((blog, idx) => (
                   <BlogCard key={blog._id || blog.slug || idx} blog={blog} site={dynamicSite} />
                 ))}
               </div>
@@ -755,6 +755,7 @@ export async function getStaticProps() {
     type: t.type || "group",
     duration: t.duration || "",
     price: t.price || 0,
+    taxNote: t.taxNote || "",
     oldPrice: t.oldPrice || "",
     img: t.img || "",
     bestseller: !!t.bestseller,
@@ -762,11 +763,12 @@ export async function getStaticProps() {
     seoDesc: t.seoDesc || "",
   }));
 
-  const blogs = (data.BLOGS || []).map(b => ({
+  const blogs = (data.BLOGS || []).slice(0, 3).map(b => ({
     _id: b._id || b.id || b.slug,
     title: b.title || "",
     slug: b.slug || "",
     category: b.category || "Travel Guide",
+    coverImageAlt: b.coverImageAlt || "",
     author: b.author || "Humsafar Team",
     date: b.date || b.publishedAt || "",
     coverImage: b.coverImage || b.img || "",
