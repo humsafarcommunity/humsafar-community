@@ -59,10 +59,6 @@ const guideMetadata = {
       { href: "https://hplahaulspiti.nic.in/road-status/", label: "District road status" },
     ],
   },
-  [SISSU_ITINERARY_GUIDE]: {
-    title: "Atal Tunnel and Sissu Day Trip from Manali: Itinerary & Stops",
-    description: "Plan a full day from Manali through the Atal Tunnel to Sissu. Compare bus and taxi options and plan time for the village, waterfall and return.",
-  },
   [HADIMBA_VISITOR_GUIDE]: {
     title: "Hadimba Temple Timings in Manali | Visitor Guide",
     heading: "Hadimba Temple Timings and Visitor Guide",
@@ -246,12 +242,12 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
           )}
           {isSissuItinerary && (
             <section aria-labelledby="sissu-itinerary-summary" style={{ background: "#fff", border: "1px solid #cbd5e1", padding: "18px 22px", borderRadius: 16, margin: "16px 0 22px" }}>
-              <h2 id="sissu-itinerary-summary" style={{ color: "#0f172a", fontSize: 21, margin: "0 0 8px" }}>Plan your Atal Tunnel and Sissu day trip</h2>
+              <h2 id="sissu-itinerary-summary" style={{ color: "#0f172a", fontSize: 21, margin: "0 0 8px" }}>Check the road before leaving Manali</h2>
               <p style={{ color: "#334155", lineHeight: 1.7, margin: 0 }}>
-                Leave Manali via Solang Valley and the Atal Tunnel. Allow time for
-                Sissu village and the waterfall before returning to Manali. Check
-                road access before you leave and confirm your return bus or taxi
-                if you are not driving.
+                Check the <a href="https://hplahaulspiti.nic.in/road-status/">district road status</a> and{" "}
+                <a href="https://mausam.imd.gov.in/shimla/">IMD weather forecast</a>, then confirm both
+                directions with your driver or transport operator. If the road is restricted, check
+                whether Solang Valley is reachable or plan a day in Manali.
               </p>
             </section>
           )}

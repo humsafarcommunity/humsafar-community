@@ -1,4 +1,4 @@
-import { LADAKH_HUB, LADAKH_SEASONS, ZANSKAR_ENQUIRY, ZANSKAR_GUIDE, blogHref } from "../lib/destinationGrowth";
+import { LADAKH_HUB, MANALI_HUB, LADAKH_SEASONS, SISSU_DISTANCE, SISSU_ITINERARY, SOLANG_GUIDE, ZANSKAR_ENQUIRY, ZANSKAR_GUIDE, blogHref } from "../lib/destinationGrowth";
 
 const lehAdvisory = "https://leh.nic.in/48-hours-acclimatization-for-tourists-arriving-in-leh/";
 const ladakhTourism = "https://www.tourism.ladakh.gov.in/";
@@ -118,16 +118,58 @@ const manaliWinterGuide = {
   ],
 };
 
+const sissuDayTrip = {
+  slug: SISSU_ITINERARY,
+  title: "Manali to Sissu via Atal Tunnel: A Winter Day Trip Plan",
+  seoTitle: "Manali to Sissu via Atal Tunnel: A Winter Day Trip Plan",
+  seoDesc: "Sissu is about 40 km from Manali. Plan your stops, check road and vehicle restrictions, and know when to switch to Solang or stay in town.",
+  excerpt: "Plan a day through the Atal Tunnel to Sissu, with backup routes for snow, road restrictions and a late start from Manali.",
+  directAnswer: "Sissu is about 40 km from Manali via the Atal Tunnel. Allow roughly 1–2 hours each way when the route is open, plus time for stops. Check access before you set out and decide where you'll turn back if conditions change.",
+  coverImage: "/images/sissu-winter-road.jpg",
+  coverImageAlt: "A road through snow-covered trees in Sissu, photographed from above",
+  coverImageCredit: {
+    author: "Navneet Sharma",
+    source: "https://commons.wikimedia.org/wiki/File:Top_View_of_Sissu_,_Lahaul.jpg",
+  },
+  updatedAt: "2026-12-05T10:20:42Z",
+  readTime: 4,
+  content: [
+    heading("Choose your day-trip plan"),
+    list(
+      "**Go to Sissu** if access is confirmed in both directions for your vehicle. Leave Manali in the morning, head straight through the tunnel and make Sissu village your main stop. Save Solang for the way back if you have enough daylight.",
+      "**Stop at Solang Valley** if the tunnel route is restricted but the road to Solang is open. Pick one activity and ask at the counter what is running on the day. See the [Solang Valley guide](" + blogHref(SOLANG_GUIDE) + ") for ideas.",
+      "**Spend the day in Manali** if the mountain roads are restricted or you've had a late start. Visit Hadimba Temple if paths are clear, then have lunch in Old Manali. Move the tunnel trip to another day if your schedule allows."
+    ),
+    heading("How Far Is Sissu From Manali, and How Long Does It Take?"),
+    paragraph("The [Himachal Pradesh Forest Department](https://hpforest.gov.in/storage/files/1/pdf/Revised%20Master%20Plan%20Report%2017.09.2024.pdf#page=508) places Sissu about 40 km from Manali. The route runs from Manali through Palchan and the Atal Tunnel into the Chandra valley. Check the [distance and drive-time guide](" + blogHref(SISSU_DISTANCE) + ") for the route in more detail. Allow extra time at busy weekends and after fresh snow."),
+    heading("Getting There: Your Options"),
+    paragraph("A return taxi gives you room to change stops. Ask for the round-trip price, where the driver will wait and whether the fare changes if you turn back at Solang. If you take the bus, confirm the outbound service and the last usable return before boarding in Manali. Skip the waterfall walk if it would put your return at risk."),
+    heading("What to Do Once You're in Sissu"),
+    paragraph("Give yourself time for the village and a lunch stop. The [district tourism guide](https://hplahaulspiti.nic.in/tourist-places-in-lahaul/) describes views of Sissu Falls across the Chandra River. In icy conditions, use an open, designated viewing area or skip the falls. Keep stops short if you need to be back in Manali for an onward bus."),
+    heading("An Important Safety Note"),
+    paragraph("Check the [district road status](https://hplahaulspiti.nic.in/road-status/), the [district notices](https://hplahaulspiti.nic.in/notice_category/notifications/) and the [IMD Shimla forecast](https://mausam.imd.gov.in/shimla/) before leaving. Ask your driver or transport operator which vehicles are being allowed through and confirm both directions. Follow posted restrictions and police instructions around the tunnel portals. Use the [Manali winter packing guide](/blog/manali-in-winter-dec-feb-snow-temperature-and-what-to-pack) if you're planning a December to February trip."),
+    heading("Do You Need a Permit?"),
+    paragraph("Rohtang Pass and the Atal Tunnel are different routes. If your itinerary includes the pass, check the [Kullu district permit portal](https://rohtangpermits.nic.in/) separately. For Sissu via the tunnel, check the current district and police notices for vehicle or access restrictions on your travel date."),
+    heading("Tips for a Smooth Day Trip"),
+    paragraph("Carry warm layers, waterproof footwear and an offline map. Agree your turnaround time before leaving Manali and keep your evening flexible. If you want a tour with transport arranged, [compare Manali package dates and stops](" + MANALI_HUB + "). Ask which stops can be swapped if weather changes.")
+  ],
+};
+
+const guideRevisions = new Map(
+  [manaliWinterGuide, sissuDayTrip].map((guide) => [guide.slug, guide])
+);
+
 export function withPublishedGuides(blogs) {
   const existingSlugs = new Set(blogs.map(({ slug }) => slug));
   const revisedBlogs = blogs.map((blog) => {
-    if (blog.slug !== manaliWinterGuide.slug) return blog;
+    const revision = guideRevisions.get(blog.slug);
+    if (!revision) return blog;
 
     // Let later changes published in Sanity take precedence over this revision.
     const lastUpdated = Date.parse(blog._updatedAt || blog.updatedAt);
-    if (lastUpdated > Date.parse(manaliWinterGuide.updatedAt)) return blog;
+    if (lastUpdated > Date.parse(revision.updatedAt)) return blog;
 
-    return { ...blog, ...manaliWinterGuide };
+    return { ...blog, ...revision };
   });
   return [...guides.filter(({ slug }) => !existingSlugs.has(slug)), ...revisedBlogs];
 }
