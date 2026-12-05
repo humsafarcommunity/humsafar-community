@@ -1,67 +1,35 @@
 # Humsafar Community — robots.txt
 # GEO Optimization: Explicitly allow all AI crawlers for citation indexing
 
-# ── ALLOW ALL MAJOR SEARCH ENGINES ─────────────────────────────
+# One shared group: a bot with its own group ignores the rules under "*",
+# so every named bot is listed together with it.
 User-agent: Googlebot
-Allow: /
-
 User-agent: Bingbot
-Allow: /
-
 User-agent: Slurp
-Allow: /
-
 User-agent: DuckDuckBot
-Allow: /
-
-# ── ALLOW AI/LLM CRAWLERS (GEO Critical) ───────────────────────
-# These bots feed ChatGPT, Gemini, Claude, and Perplexity
-# Allowing them = Humsafar gets cited in AI responses
-
 User-agent: GPTBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: Google-Extended
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: Claude-Web
-Allow: /
-
 User-agent: anthropic-ai
-Allow: /
-
 User-agent: cohere-ai
-Allow: /
-
 User-agent: CCBot
-Allow: /
-
 User-agent: Omgilibot
-Allow: /
-
 User-agent: FacebookBot
-Allow: /
-
 User-agent: Applebot
-Allow: /
-
-# ── ALL OTHER BOTS ─────────────────────────────────────────────
 User-agent: *
 Allow: /
 
-# ── DISALLOW ADMIN & PRIVATE PAGES ─────────────────────────────
+# Admin & private pages
 Disallow: /admin/
 Disallow: /crm
 Disallow: /api/
 Disallow: /private/
+# Itinerary PDFs may be crawled so bots can read their "noindex" header
+Allow: /api/itinerary/
 
-# Disallow search result pages (thin content)
+# Search result pages (thin content)
 Disallow: /search?
 
 # ── SITEMAP LOCATIONS ──────────────────────────────────────────
