@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Link from "next/link";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import SEOHead from "../components/SEOHead";
@@ -28,9 +29,9 @@ export default function CustomTripsPage({ site: freshSite, seo: seoData }) {
   return (
     <div style={{ background: "#f8fafc", minHeight: "100vh", paddingTop: "85px" }}>
       <SEOHead
-        title="Custom Trip Planning | Humsafar Community"
+        title="Custom Trips in India | Private Itinerary Planning"
         breadcrumbs={[{ name: "Home", path: "/" }, { name: "Custom Trips", path: "/custom-trips" }]}
-        description="Plan your perfect private trip with Humsafar Community. Tell us your requirements and we'll craft a curated itinerary just for you."
+        description="Plan a private trip with Humsafar Community. Share your dates, group size, pickup city and budget to discuss a route and request a tailored quote."
         site={dynamicSite}
         seo={seoData}
         url="/custom-trips"
@@ -40,18 +41,18 @@ export default function CustomTripsPage({ site: freshSite, seo: seoData }) {
       <main style={{ maxWidth: 800, margin: "20px auto", padding: "0 16px 80px", width: "100%", boxSizing: "border-box" }}>
         <div style={{ textAlign: "center", marginBottom: 32 }}>
           <h1 style={{ fontFamily: "var(--sans)", fontSize: "clamp(28px, 8vw, 48px)", fontWeight: 700, color: "#0e1117", marginBottom: 16 }}>
-             Design Your Dream Trip
+            Plan a Private Trip
           </h1>
           <p style={{ color: "#64748b", fontSize: 16, maxWidth: 540, margin: "0 auto", lineHeight: 1.6 }}>
-            Tell us where you want to go and how you want to travel. Our experts will craft a personalized itinerary that fits your rhythm and style.
+            Share your dates, destination and group size to start planning a custom itinerary with Humsafar Community.
           </p>
         </div>
 
         {status === "success" ? (
           <div className="p-6 sm:p-12" style={{ background: "#fff", borderRadius: 24, textAlign: "center", boxShadow: "0 20px 50px rgba(0,0,0,0.05)", border: "1px solid #e2e8f0" }}>
              <div style={{ fontSize: 48, marginBottom: 20 }}>✅</div>
-             <h2 style={{ fontFamily: "var(--sans)", fontSize: 28, marginBottom: 12 }}>Request Received!</h2>
-             <p style={{ color: "#64748b", marginBottom: 24 }}>Tap the button to send these details to our team on WhatsApp.</p>
+             <h2 style={{ fontFamily: "var(--sans)", fontSize: 28, marginBottom: 12 }}>Your Enquiry Is Ready</h2>
+             <p style={{ color: "#64748b", marginBottom: 24 }}>Open the draft in WhatsApp, review your details and press Send there.</p>
              <a href={waUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: "#047857", color: "#fff", padding: "14px 28px", borderRadius: 999, fontWeight: 800, textDecoration: "none", marginBottom: 16 }}><WhatsAppLogo size={24} /> Continue on WhatsApp</a><br />
              <button 
                onClick={() => setStatus("idle")}
@@ -75,11 +76,6 @@ export default function CustomTripsPage({ site: freshSite, seo: seoData }) {
             <div className="col-span-1 sm:col-span-2 min-w-0 w-full">
               <label htmlFor="ct-1" style={labelStyle}>Full Name *</label>
               <input id="ct-1" name="name" required placeholder="e.g. Rahul Sharma" style={inputStyle} />
-            </div>
-
-            <div className="col-span-1 min-w-0 w-full">
-              <label htmlFor="ct-2" style={labelStyle}>WhatsApp Number *</label>
-              <input id="ct-2" name="phone" type="tel" required placeholder="10-digit number" style={inputStyle} />
             </div>
 
             <div className="col-span-1 min-w-0 w-full">
@@ -129,14 +125,26 @@ export default function CustomTripsPage({ site: freshSite, seo: seoData }) {
                   boxSizing: "border-box"
                 }}
               >
-                Send Trip Requirement
+                Review Trip Enquiry
               </button>
               <p style={{ textAlign: "center", fontSize: 12, color: "#64748b", marginTop: 16 }}>
-                By submitting, you agree to receive trip updates on WhatsApp.
+                You can review your message before sending it on WhatsApp.
               </p>
             </div>
           </form>
         )}
+        <section className="mt-10 space-y-5 rounded-3xl bg-white p-6 leading-relaxed text-slate-700 sm:p-8" aria-labelledby="custom-trip-planning">
+          <h2 id="custom-trip-planning" className="text-2xl font-bold text-slate-950">What to share for a private trip quote</h2>
+          <p>Give us your pickup and drop-off cities, the number of adults and children, and the nights you have available. If your dates are flexible, share the month and any days you need to keep free. A per-person budget and preferred room setup help us narrow down the transport and stays.</p>
+
+          <h3 className="text-lg font-bold text-slate-950">Set the pace and pick your priorities</h3>
+          <p>Use the notes field for must-see stops, dietary needs and any walking or accessibility requirements. For a family trip, tell us how long you are comfortable spending in the car each day. For a trek or mountain road trip, share your group’s experience and any fixed return flights or trains so the route can allow time for delays.</p>
+
+          <h3 className="text-lg font-bold text-slate-950">What to check in the quote</h3>
+          <p>Review the day-by-day route and ask which transfers, room types, meals and activities are included. Confirm any permit fees, taxes or seasonal charges, along with the payment and cancellation terms, before you book. If weather or road access can affect an overnight stop, ask what alternative route or stay is available.</p>
+
+          <p>If you are still choosing dates or destinations, use our <Link href="/packages" className="font-semibold text-emerald-800 underline">tour packages</Link> for ideas or browse the <Link href="/blog" className="font-semibold text-emerald-800 underline">destination guides</Link> before sending your enquiry.</p>
+        </section>
       </main>
 
       <Footer dynamicSite={dynamicSite} />
