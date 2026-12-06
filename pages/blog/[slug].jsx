@@ -16,7 +16,7 @@ import { RichBlocks, inline } from "../../lib/richText";
 import { guidePlace, guideHeadings, guideTiles, isThingsToDo, packagesHref, tourPerks, slugify } from "../../lib/guide";
 import { figure } from "../../lib/figure";
 import WhatsAppLogo from "../../components/WhatsAppLogo";
-import { MANALI_COUPLE_PATH, MANALI_COUPLE_SLUG } from "../../lib/manaliCouple";
+import { MANALI_COUPLE_PATH, MANALI_COUPLE_PRICE, MANALI_COUPLE_SLUG } from "../../lib/manaliCouple";
 import {
   LADAKH_ENQUIRY, LADAKH_SEASONS, MANALI_HUB, SISSU_DISTANCE as SISSU_DISTANCE_GUIDE,
   SISSU_ITINERARY as SISSU_ITINERARY_GUIDE, SISSU_TOUR, SOLANG_GUIDE, SPITI_GUIDE,
