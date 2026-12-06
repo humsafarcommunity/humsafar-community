@@ -155,8 +155,49 @@ const sissuDayTrip = {
   ],
 };
 
+const sissuDistanceGuide = {
+  slug: SISSU_DISTANCE,
+  title: "Manali to Sissu Distance and Drive Time",
+  seoTitle: "Manali to Sissu Distance and Drive Time via the Atal Tunnel",
+  seoDesc: "Sissu is about 40 km from Manali via the Atal Tunnel. Allow about 1–2 hours each way and check road access before setting out.",
+  excerpt: "Sissu is about 40 km from Manali. See how to get there via the Atal Tunnel, how long to allow and where to check access.",
+  directAnswer: "Sissu is about 40 km by road from Manali via the Atal Tunnel. Allow about 1–2 hours each way when the road is open. Your starting point, traffic and weather can change the drive time.",
+  updatedAt: "2026-12-06T06:20:49Z",
+  readTime: 3,
+  tags: ["Manali", "Sissu", "Atal Tunnel"],
+  content: [
+    heading("Manali to Sissu route via the Atal Tunnel"),
+    paragraph("From Manali, follow the road through Palchan to the Atal Tunnel's South Portal. After the North Portal, continue along the Chandra River to Sissu. The [Himachal Pradesh Forest Department](https://hpforest.gov.in/storage/files/1/pdf/Revised%20Master%20Plan%20Report%2017.09.2024.pdf#page=508) puts Sissu about 40 km from Manali. The [Prime Minister's Office](https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1660559&lang=2&reg=48) places the South Portal about 25 km from Manali and gives the tunnel length as 9.02 km."),
+    heading("How much time to allow for the return drive"),
+    paragraph("Budget roughly two to four hours for the round-trip drive in clear conditions, plus time for stops. Leave extra time on weekends, after snowfall and if you have an onward bus from Manali. For stops and a backup plan, see the [Sissu day-trip itinerary](" + blogHref(SISSU_ITINERARY) + ")."),
+    heading("Getting to Sissu by taxi, bus or private car"),
+    list(
+      "**Taxi:** Ask for the round-trip fare, waiting time in Sissu and what you pay if the route closes and you have to turn back.",
+      "**Bus:** Ask at the Manali bus stand or check [HRTC](https://online.hrtchp.com/) for a service that stops at Sissu. Confirm the last usable return and its pickup point before you leave Manali.",
+      "**Private car:** Confirm the route is open for your vehicle in both directions. Follow posted signs and instructions at the tunnel."
+    ),
+    heading("What to check before leaving Manali"),
+    paragraph("Check the [district road status](https://hplahaulspiti.nic.in/road-status/) and [district notices](https://hplahaulspiti.nic.in/notice_category/notifications/). On the day, ask your driver or the bus operator about the exact stretch to Sissu, both directions and any vehicle restrictions. If Sissu access is uncertain, check whether [Solang Valley](" + blogHref(SOLANG_GUIDE) + ") is accessible or spend the day in Manali."),
+    paragraph("To arrange stays and transport together, [compare Manali tour packages](" + MANALI_HUB + ") and confirm whether your departure includes Sissu."),
+  ],
+  faqs: [
+    {
+      q: "How far is Sissu from Manali by road?",
+      a: "Sissu is about 40 km from Manali via the Atal Tunnel. Allow roughly one to two hours each way when the road is open, and more time in traffic or wintry conditions.",
+    },
+    {
+      q: "What is the Sissu to Manali distance?",
+      a: "The return via the Atal Tunnel is about 40 km as well. Confirm the route is open for the return and leave a buffer before an onward bus.",
+    },
+    {
+      q: "Do I go over Rohtang Pass to reach Sissu?",
+      a: "The route described here goes through the Atal Tunnel. If you also plan to visit Rohtang Pass, check the pass access and permit rules separately.",
+    },
+  ],
+};
+
 const guideRevisions = new Map(
-  [manaliWinterGuide, sissuDayTrip].map((guide) => [guide.slug, guide])
+  [manaliWinterGuide, sissuDayTrip, sissuDistanceGuide].map((guide) => [guide.slug, guide])
 );
 
 export function withPublishedGuides(blogs) {
