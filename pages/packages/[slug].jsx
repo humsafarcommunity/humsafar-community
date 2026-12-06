@@ -72,7 +72,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
   // Ensure every published package has unique, useful metadata even when CMS SEO fields are blank.
   const seoMeta = getTourSeoMeta(tour);
   const seoTour = { ...tour, seoTitle: seoMeta.title, seoDesc: seoMeta.description };
-  const tourTitle = isManaliHoneymoonPackage ? "Manali Honeymoon Package for Couples" : tour.title;
+  const tourTitle = isManaliHoneymoonPackage ? "7-Day Manali Honeymoon Package for Two" : tour.title;
   const faqs = isManaliHoneymoonPackage ? [
     { q: "How much is the seven-day Manali package for two?", a: `The package total is ${MANALI_COUPLE_PRICE} for two travellers. Request a written quote to confirm availability and exactly what the price covers.` },
     { q: "Where does the couple package start and finish?", a: "The itinerary starts and finishes in Manali. Arrange your travel to and from Manali separately." },
@@ -256,8 +256,11 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
                 Solang Valley and Sissu are subject to weather and road access.
               </p>
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 15 }}>
-                <a href="#callback" onClick={() => track("honeymoon_quote_intent", { event_label: tour.slug })} style={{ display: "inline-flex", minHeight: 45, alignItems: "center", justifyContent: "center", background: "#9a3412", borderRadius: 999, color: "#fff", fontWeight: 800, textDecoration: "none", padding: "10px 20px" }}>
-                  Get a quote for two
+                <a href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { event_label: "manali_couple_quote_intro" })} style={{ display: "inline-flex", gap: 8, minHeight: 45, alignItems: "center", justifyContent: "center", background: "#9a3412", borderRadius: 999, color: "#fff", fontWeight: 800, textDecoration: "none", padding: "10px 20px" }}>
+                  <WhatsAppLogo size={22} /> Get a quote for two on WhatsApp
+                </a>
+                <a href="#callback" onClick={() => track("honeymoon_quote_intent", { event_label: tour.slug })} style={{ color: "#7c2d12", fontWeight: 700, textDecoration: "underline" }}>
+                  Request a callback
                 </a>
                 <Link href="/manali-tour-packages" style={{ color: "#7c2d12", fontWeight: 700, textDecoration: "underline" }}>
                   Compare other Manali packages

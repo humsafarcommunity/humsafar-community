@@ -9,7 +9,7 @@ import Footer from "../../components/Footer";
 import TourCard from "../../components/TourCard";
 import MobileCtaBar from "../../components/MobileCtaBar";
 import { ReadProgress, TripCta, AskCta } from "../../components/BlogCtas";
-import { track } from "../../lib/whatsapp";
+import { track, waLink as buildWhatsAppLink } from "../../lib/whatsapp";
 import { GIcon, Swoosh, Testimonials, Faq, iconFor } from "../../components/GuideBits";
 import { toursForBlog, slimTour } from "../../lib/related";
 import { RichBlocks, inline } from "../../lib/richText";
@@ -35,8 +35,15 @@ const planningGuides = {
   [SISSU_DISTANCE_GUIDE]: { hub: MANALI_HUB, place: "Manali & Sissu", tour: SISSU_TOUR, tourLabel: "Manali, Solang and Sissu itinerary" },
   [SOLANG_GUIDE]: { hub: MANALI_HUB, place: "Manali", tour: SISSU_TOUR, tourLabel: "Manali itinerary with Solang and Sissu" },
   [SPITI_GUIDE]: { hub: SPITI_HUB, place: "Spiti Valley", tour: SPITI_TOUR, tourLabel: "Spiti full-circuit package" },
+  "spiti-valley-trip-planning-guide-best-time-cost-permits": { hub: SPITI_HUB, place: "Spiti Valley" },
+  "spiti-valley-full-circuit-itinerary-9-days": { hub: SPITI_HUB, place: "Spiti Valley", tour: SPITI_TOUR, tourLabel: "9-day Spiti full-circuit package from Delhi" },
 };
-const manaliCoupleGuides = new Set([SISSU_DISTANCE_GUIDE, SISSU_ITINERARY_GUIDE, SOLANG_GUIDE]);
+const manaliCoupleGuides = new Set([
+  SISSU_DISTANCE_GUIDE,
+  SISSU_ITINERARY_GUIDE,
+  SOLANG_GUIDE,
+  "manali-honeymoon-package-romantic-itinerary-for-couples-2026",
+]);
 
 const enquiryGuides = {
   [LADAKH_SEASONS]: "Ladakh",
@@ -110,11 +117,12 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   let askAt = h2s.length >= 5 ? h2s[4] : content.length >= 10 ? Math.floor(content.length * 0.75) : -1;
   if (askAt === tripAt) askAt = -1;
   const intro = metadata?.answer || blog.directAnswer || blog.excerpt;
-  const wa = (text) => `https://wa.me/${(dynamicSite.whatsapp || "916268496389").toString().replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
   const enquiryMessage = enquiryPlace
     ? `Hi Humsafar! I’d like help planning a ${enquiryPlace} trip. My travel month is __, starting city is __, and group size is __.`
+    : planner?.hub === SPITI_HUB
+    ? "Hi Humsafar! I’d like help choosing a Spiti Valley package.\nTravel month: __\nTravellers: __\nRoute (full, short, winter or undecided): __"
     : place ? `Hi Humsafar! I read your ${place} guide and want to plan a trip.` : `Hi Humsafar! I read your blog about ${blog.title} and want to book a trip.`;
-  const waLink = wa(enquiryMessage);
+  const waLink = buildWhatsAppLink(dynamicSite, enquiryMessage, blogHref(blog.slug));
   const trip = relatedTours[0];
   const moreTrips = relatedTours.slice(1);
   const pkgHref = blog.slug === ZANSKAR_GUIDE
@@ -126,7 +134,8 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   // impressions; a direct contextual link helps both readers and crawlers.
   const isManaliPackagePlanningGuide = [
     "manali-tour-package",
-    "manali-tour-package-2026-complete-cost-itinerary-and-booking-guide"
+    "manali-tour-package-2026-complete-cost-itinerary-and-booking-guide",
+    "manali-trip-cost",
   ].includes(blog.slug);
   // Related articles with overlapping search intent: link readers to the fuller
   // topical guide without changing canonicals or redirecting unreviewed CMS content.
@@ -285,9 +294,9 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
           {planner && (
             <aside aria-label={`Plan a trip to ${planner.place}`} className="bg-intro" style={{ marginBottom: 20 }}>
               <p>
-                {hasPlanningTour && <><Link href={tourHref(planner.tour)}>{planner.tourLabel}</Link>{" · "}</>}
+                {planner.tour && hasPlanningTour && <><Link href={tourHref(planner.tour)}>{planner.tourLabel}</Link>{" · "}</>}
                 <Link href={planner.hub}>Compare {planner.place} packages</Link>
-                {blog.slug === SPITI_GUIDE && <>{" · "}<a href="https://hplahaulspiti.nic.in/road-status/">Check current Spiti road notices</a></>}
+                {planner.hub === SPITI_HUB && <>{" · "}<a href="https://hplahaulspiti.nic.in/road-status/">Check current Spiti road notices</a></>}
               </p>
             </aside>
           )}
@@ -317,6 +326,9 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
                     <ul>
                       {metadata.sources.map(({ href, label }) => <li key={href}><a href={href}>{label}</a></li>)}
                     </ul>
+                  )}
+                  {blog.slug === HADIMBA_VISITOR_GUIDE && (
+                    <p>Planning more sightseeing? <Link href={MANALI_HUB}>Compare Manali tour packages and day plans</Link>.</p>
                   )}
                 </section>
               )}

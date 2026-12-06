@@ -30,7 +30,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   const from = c ? ` from ${c.name}` : "";
   const isBangalore = city === "bangalore";
   const isMumbaiOrPune = city === "mumbai" || city === "pune";
-  const message = `Hi Humsafar! I want to know about Manali tour packages${from}.`;
+  const message = `Hi Humsafar! I’d like a Manali package quote${from}.\nTravel dates: __\nTravellers: __\nDeparture city: ${c?.name || "__"}\nTrip type (group or private): __`;
   const hasCouplePackage = tours.some((tour) => tour.slug === MANALI_COUPLE_SLUG);
   const hasDelhiPackage = tours.some((tour) => tour.slug === DELHI_GROUP_TOUR);
   const hasSissuPackage = tours.some((tour) => tour.slug === SISSU_TOUR);
@@ -125,7 +125,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <a href={hasComparison ? "#compare-prices" : "#packages"} style={{ ...btn, background: "#fff", color: "#064e3b" }}>Compare packages & prices</a>
               <a href="#callback" style={{ ...btn, background: "#d1fae5", color: "#064e3b" }}>Get a callback</a>
-              <a href={waLink(site, message, path)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { event_label: path })} style={{ ...btn, background: "#047857", color: "#fff" }}>Book on WhatsApp</a>
+              <a href={waLink(site, message, path)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { event_label: path })} style={{ ...btn, background: "#047857", color: "#fff" }}>Get a Manali quote on WhatsApp</a>
             </div>
           </div>
         </section>
