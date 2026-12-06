@@ -38,8 +38,10 @@ export default function DestinationLanding({ dest: slug, tours = [], guides = []
   const isSpitiHub = slug === "spiti" && !c;
   const isHimachalHub = slug === "himachal";
   const isRegionalHub = isSpitiHub || isHimachalHub;
-  const availableSpitiRoutes = isSpitiHub ? spitiRoutes.filter(({ slug: tourSlug }) => tours.some((tour) => tour.slug === tourSlug)) : [];
-  const message = `Hi Humsafar! I want to know about ${d.name} tour packages${from}.`;
+  const availableSpitiRoutes = isSpitiHub ? spitiRoutes.map((route) => ({ ...route, tour: tours.find((tour) => tour.slug === route.slug) })).filter(({ tour }) => tour) : [];
+  const message = slug === "spiti"
+    ? `Hi Humsafar! I’d like a Spiti Valley package quote${from}.\nTravel month: __\nTravellers: __\nRoute (full, short, winter or undecided): __`
+    : `Hi Humsafar! I want to know about ${d.name} tour packages${from}.`;
 
   const faqs = [
     ...(!isHimachalHub ? [{
@@ -78,7 +80,7 @@ export default function DestinationLanding({ dest: slug, tours = [], guides = []
   const intro = c
     ? `Planning ${d.short} from ${c.name}? Our group trips leave from Delhi. ${c.reach.split(". ")[0]}. Then you join the batch and travel with a trip captain, with stays and road travel planned.`
     : isSpitiHub
-      ? "A Spiti itinerary starts with the route. Your entry point, the days you have and current road conditions shape what you can fit into the trip."
+      ? "Compare Spiti Valley group trips from Delhi. Choose the full circuit, the shorter Manali route or a winter trip via Shimla and Kinnaur. Check the duration, starting price and seasonal road access before you pick your dates."
       : d.heroLine;
 
   return (
@@ -110,7 +112,7 @@ export default function DestinationLanding({ dest: slug, tours = [], guides = []
             <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.7, color: "rgba(255,255,255,0.92)", maxWidth: 680, marginBottom: 28 }}>{intro}</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <a href={isRegionalHub ? "#packages" : "#callback"} style={{ ...btn, background: "#fff", color: "#064e3b" }}>{isRegionalHub ? "Compare trips" : "Get a callback"}</a>
-              <a href={waLink(site, message, path)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { event_label: path })} style={{ ...btn, background: "#047857", color: "#fff" }}>{isRegionalHub ? "Enquire on WhatsApp" : "Book on WhatsApp"}</a>
+              <a href={waLink(site, message, path)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { event_label: path })} style={{ ...btn, background: "#047857", color: "#fff" }}>{slug === "spiti" ? "Get a Spiti quote on WhatsApp" : isRegionalHub ? "Enquire on WhatsApp" : "Book on WhatsApp"}</a>
             </div>
           </div>
         </section>
@@ -135,8 +137,13 @@ export default function DestinationLanding({ dest: slug, tours = [], guides = []
             <>
               {availableSpitiRoutes.length > 0 && (
                 <ul style={{ ...p, paddingLeft: 22, maxWidth: 900 }}>
-                  {availableSpitiRoutes.map(({ slug: tourSlug, title, text }) => (
-                    <li key={tourSlug} style={{ marginBottom: 10 }}><Link href={tourHref(tourSlug)}>{title}</Link>. {text}</li>
+                  {availableSpitiRoutes.map(({ slug: tourSlug, title, text, tour }) => (
+                    <li key={tourSlug} style={{ marginBottom: 10 }}>
+                      <Link href={tourHref(tourSlug)}>{title}</Link>
+                      {tour.duration && <> · {tour.duration}</>}
+                      {Number(tour.price) > 0 && <> · From ₹{Number(tour.price).toLocaleString("en-IN")} per person</>}
+                      <br />{text}
+                    </li>
                   ))}
                 </ul>
               )}
