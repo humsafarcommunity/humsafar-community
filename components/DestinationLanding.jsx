@@ -13,6 +13,7 @@ import { CITIES, CITY_SLUGS } from "../data/cities";
 import { DESTINATIONS, DEST_SLUGS } from "../data/destinations";
 import { waLink, track } from "../lib/whatsapp";
 import { SPITI_GUIDE, SPITI_TOUR, blogHref, tourHref } from "../lib/destinationGrowth";
+import { CHANDIGARH_MANALI_GUIDE, CHANDIGARH_SHIMLA_GUIDE } from "../lib/himachalRouteGuides";
 
 const himachalRoutes = [
   { title: "Manali, Solang and Sissu", href: "/manali-tour-packages", text: "Compare Manali stays, trips for couples and itineraries that cross the Atal Tunnel when roads allow." },
@@ -128,6 +129,10 @@ export default function DestinationLanding({ dest: slug, tours = [], guides = []
                 </article>
               ))}
             </div>
+            <p style={{ ...p, marginTop: 16 }}>
+              Starting in Chandigarh? Compare the <Link href={blogHref(CHANDIGARH_SHIMLA_GUIDE)}>routes to Shimla by road or train</Link>
+              {" and the "}<Link href={blogHref(CHANDIGARH_MANALI_GUIDE)}>driving route to Manali</Link>.
+            </p>
           </section>
         )}
 

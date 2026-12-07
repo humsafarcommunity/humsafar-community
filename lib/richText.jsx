@@ -31,7 +31,7 @@ export function inline(text, keyPrefix = "i") {
     const link = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (link) {
       const href = currentBlogLink(link[2]);
-      const internal = href.startsWith("/") && !href.startsWith("//");
+      const internal = href.startsWith("#") || (href.startsWith("/") && !href.startsWith("//"));
       return internal
         ? <Link key={key} href={href} style={{ color: "#047857", textDecoration: "underline" }}>{link[1]}</Link>
         : <a key={key} href={href} target="_blank" rel="noopener noreferrer" style={{ color: "#047857", textDecoration: "underline" }}>{link[1]}</a>;

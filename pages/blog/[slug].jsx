@@ -17,6 +17,7 @@ import { guidePlace, guideHeadings, guideTiles, isThingsToDo, packagesHref, tour
 import { figure } from "../../lib/figure";
 import WhatsAppLogo from "../../components/WhatsAppLogo";
 import { MANALI_COUPLE_PATH, MANALI_COUPLE_PRICE, MANALI_COUPLE_SLUG } from "../../lib/manaliCouple";
+import { CHANDIGARH_MANALI_GUIDE, CHANDIGARH_SHIMLA_GUIDE, prepareHimachalRouteContent } from "../../lib/himachalRouteGuides";
 import {
   LADAKH_ENQUIRY, LADAKH_SEASONS, MANALI_DELHI_TOUR, MANALI_HUB, SISSU_DISTANCE as SISSU_DISTANCE_GUIDE,
   SISSU_ITINERARY as SISSU_ITINERARY_GUIDE, SISSU_TOUR, SOLANG_GUIDE, SPITI_GUIDE,
@@ -57,6 +58,22 @@ const enquiryGuides = {
 const HADIMBA_VISITOR_GUIDE = "hadimba-devi-temple-manali-history-timings-and-visitor-guide";
 
 const guideMetadata = {
+  [CHANDIGARH_SHIMLA_GUIDE]: {
+    title: "Chandigarh to Shimla Distance: 120 km, Bus & Train",
+    heading: "Chandigarh to Shimla Distance and Travel Time",
+    description: "Chandigarh to Shimla is about 120 km. Compare a 3½-hour drive, a 4-hour direct bus and the toy train via Kalka. See the route and what to check before booking.",
+    question: "How long does Chandigarh to Shimla take?",
+    answer: "Shimla District lists Chandigarh at 119 km by road. Its planning estimates are about 3½ hours by car and 4 hours by bus. For the toy train, travel to Kalka first and allow about 6 hours from Kalka to Shimla.",
+    sources: [{ href: "https://hpshimla.nic.in/how-to-reach/", label: "Shimla District distance and travel estimates" }],
+  },
+  [CHANDIGARH_MANALI_GUIDE]: {
+    title: "Chandigarh to Manali Distance: 300–310 km by Road",
+    heading: "Chandigarh to Manali Distance and Route",
+    description: "Chandigarh to Manali is about 300–310 km via Kiratpur, Mandi and Kullu. See the driving route, how much time to allow and what to check before booking a bus.",
+    question: "How far is Manali from Chandigarh?",
+    answer: "Allow for about 300–310 km by road via Kiratpur, Bilaspur, Mandi and Kullu. Himachal Tourism lists 300 km. Plan a full day for the drive and allow extra time for weekend traffic, roadworks or bad weather.",
+    sources: [{ href: "https://himachaltourism.gov.in/destination/manali/", label: "Himachal Tourism road distances and transport" }],
+  },
   [SISSU_DISTANCE_GUIDE]: {
     title: "Manali to Sissu Distance and Drive Time via the Atal Tunnel",
     heading: "Manali to Sissu Distance and Drive Time",
@@ -110,9 +127,9 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   const enquiryPlace = enquiryGuides[blog.slug];
   const planner = planningGuides[blog.slug];
   const place = enquiryPlace || guidePlace(blog);
-  const headings = guideHeadings(blog.content, 4);
-  const jump = guideHeadings(blog.content, 8);
-  const content = blog.content || [];
+  const content = prepareHimachalRouteContent(blog.slug, blog.content || []);
+  const headings = guideHeadings(content, 4);
+  const jump = guideHeadings(content, 8);
   const h2s = content.map((b, i) => (b && b.type === "h2" ? i : -1)).filter((i) => i >= 0);
   // Trip card lands before the 3rd section (or ~40% in); a WhatsApp nudge before the 5th (or ~75% in).
   const tripAt = h2s.length >= 3 ? h2s[2] : content.length >= 6 ? Math.floor(content.length * 0.4) : -1;
