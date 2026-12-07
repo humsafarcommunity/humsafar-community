@@ -2,6 +2,7 @@
 // Shared metadata, canonical URL, social preview and structured data output.
 import Head from "next/head";
 import { SITE } from "../data";
+import seoDescriptionOverrides from "../data/seo-description-overrides.json";
 import seoTitleOverrides from "../data/seo-title-overrides.json";
 import { urlFor } from "../lib/sanity.image";
 
@@ -50,7 +51,8 @@ export default function SEOHead({
   const titleParts = suppliedTitle.split(/\s*\|\s*/);
   const hasLeadingBrand = titleParts.length > 1 && brandAliases.has(titleParts[0].toLowerCase());
   const unbrandedTitle = titleParts.filter((part) => !brandAliases.has(part.toLowerCase())).join(" | ") || suppliedTitle;
-  const shorterTitle = seoTitleOverrides[requestedCanonical.pathname];
+  const canonicalPath = requestedCanonical.pathname;
+  const shorterTitle = seoTitleOverrides[canonicalPath];
   const editorialTitle = unbrandedTitle.length > 65 && shorterTitle ? shorterTitle : unbrandedTitle;
   const brandedTitle = `${editorialTitle} | ${brand}`;
   const fullTitle = hasLeadingBrand
@@ -71,7 +73,8 @@ export default function SEOHead({
     return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 100))}…`;
   };
 
-  const metaDescription = tidy(description || seo.seoDescription) || "Explore group tours, Himalayan treks and custom trips across India with Humsafar Community.";
+  const preferredDescription = seoDescriptionOverrides[canonicalPath] || description || seo.seoDescription;
+  const metaDescription = tidy(preferredDescription) || "Explore group tours, Himalayan treks and custom trips across India with Humsafar Community.";
   const metaKeywords = keywords || seo.seoKeywords;
   const cmsOgImage = seo.ogImage ? urlFor(seo.ogImage) : null;
   const ogImage = absoluteUrl(image || cmsOgImage || site.defaultOGImage, "/og-default.png");
