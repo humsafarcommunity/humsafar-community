@@ -8,19 +8,12 @@ import FAQAccordion from "./FAQAccordion";
 import LeadForm from "./LeadForm";
 import ReviewsSection from "./ReviewsSection";
 import MobileCtaBar from "./MobileCtaBar";
+import ManaliPackageComparison from "./ManaliPackageComparison";
 import { SITE, generateOrganizationSchema, generateFAQSchema } from "../data";
 import { CITIES, CITY_SLUGS } from "../data/cities";
 import { waLink, track } from "../lib/whatsapp";
-import { SISSU_DISTANCE, SISSU_ITINERARY, SISSU_TOUR, SOLANG_GUIDE, blogHref, tourHref } from "../lib/destinationGrowth";
+import { MANALI_DELHI_TOUR, SISSU_DISTANCE, SISSU_ITINERARY, SISSU_TOUR, SOLANG_GUIDE, blogHref, tourHref } from "../lib/destinationGrowth";
 import { MANALI_COUPLE_PATH, MANALI_COUPLE_PRICE, MANALI_COUPLE_SLUG } from "../lib/manaliCouple";
-
-const DELHI_GROUP_TOUR = "best-manali-tour-packages-from-delhi-6-days-5-nights";
-
-const tourStartingPoints = {
-  [DELHI_GROUP_TOUR]: "Delhi",
-  [SISSU_TOUR]: "Delhi",
-  [MANALI_COUPLE_SLUG]: "Manali",
-};
 
 // The Manali keyword page. With a `city`, it becomes "Manali tour packages from <city>".
 export default function ManaliLanding({ tours = [], themes = [], guides = [], reviews = [], site: freshSite, seo: seoData, minPrice, city }) {
@@ -32,7 +25,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   const isMumbaiOrPune = city === "mumbai" || city === "pune";
   const message = `Hi Humsafar! I’d like a Manali package quote${from}.\nTravel dates: __\nTravellers: __\nDeparture city: ${c?.name || "__"}\nTrip type (group or private): __`;
   const hasCouplePackage = tours.some((tour) => tour.slug === MANALI_COUPLE_SLUG);
-  const hasDelhiPackage = tours.some((tour) => tour.slug === DELHI_GROUP_TOUR);
+  const hasDelhiPackage = tours.some((tour) => tour.slug === MANALI_DELHI_TOUR);
   const hasSissuPackage = tours.some((tour) => tour.slug === SISSU_TOUR);
   const hasComparison = !c && tours.length > 0;
   const groupPrices = tours
@@ -52,7 +45,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
       a: c && minPrice
         ? `Our Manali packages currently start from ₹${Number(minPrice).toLocaleString("en-IN")} per person, from Delhi. Add your travel to Delhi from ${c.name}. The final price depends on the trip length, the season and how many people share a room, and each package above shows its own price.`
         : hasComparison
-        ? `Check the price comparison for each itinerary’s starting rate and who it covers.${hasCouplePackage ? ` The seven-day Manali honeymoon package is ${MANALI_COUPLE_PRICE} total for two travellers.` : ""} Confirm your travel dates, room sharing and what’s included before booking.`
+        ? `${groupStartingPrice ? `Listed group prices start at ${groupStartingPrice} per person.` : "Compare each itinerary’s listed price."}${hasCouplePackage ? ` The seven-day Manali honeymoon package is listed at ${MANALI_COUPLE_PRICE} for two.` : ""} Check each package for taxes and confirm the total for your dates and room sharing.`
         : "The price depends on trip length, travel dates and room sharing. Message us on WhatsApp for the latest rates.",
     },
     ...(c
@@ -67,7 +60,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
     { q: "Do I need a permit for Rohtang Pass?", a: "Yes, vehicles need a permit to go to Rohtang Pass, and the rules and daily limits change from season to season. The pass is usually closed in winter. Check the inclusions of the package you pick, and confirm current rules before you travel." },
     ...(!c ? [
       { q: "Can couples book a Manali tour package?", a: hasCouplePackage ? `The private seven-day Manali honeymoon itinerary starts and ends in Manali and costs ${MANALI_COUPLE_PRICE} total for two. Confirm your travel dates, hotel and local transport with our team.` : "Couples can enquire about a listed group departure or ask for a private itinerary. Confirm room sharing, accommodation and travel dates with our team." },
-      { q: "What is included in a Manali tour package from Delhi?", a: "Inclusions depend on the specific package. Compare the package details for pickup city, transport, stay, meals, sightseeing and any exclusions. Flights or trains to Delhi are not automatically included." },
+      { q: "What is included in a Manali tour package from Delhi?", a: hasDelhiPackage ? "The six-day Manali and Kasol group tour includes return transport from Delhi, three stay nights, six meals and listed sightseeing. Two nights are spent on the road. Check the package terms for optional activities and confirm the pickup point for your departure." : "Inclusions vary by trip. Check the itinerary for pickup, transfers, stay nights, meals and sightseeing, and ask about any optional costs before booking." },
       { q: "Are Manali packages suitable for groups and solo travellers?", a: "Our group-trip options can suit solo travellers and friends travelling together. Check the minimum group size, room sharing, available departure and itinerary details of the specific package." },
     ] : []),
     { q: "How do I book a Manali trip with Humsafar Community?", a: "Pick a package, choose your departure date and tap Book on WhatsApp, or leave your number in the callback form and we will message you. No payment is needed to enquire." },
@@ -101,7 +94,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             ? `Compare Manali group tour packages from ${c.name} via Delhi. Review available itineraries, Delhi pickup details, per-person prices and exclusions. Travel to Delhi is separate.`
             : c
             ? `Manali group tour packages${from}: fly to Delhi, join a weekly batch and travel with a trip captain. Compare itineraries, prices and dates.`
-            : `Compare Manali tour packages${groupStartingPrice ? ` from ${groupStartingPrice} per person` : ""}. See Delhi departures, pickup details, inclusions and trips for couples.`
+            : `Compare Manali tour packages${groupStartingPrice ? ` from ${groupStartingPrice} per person` : ""}. Check Delhi transfers, stay nights, GST and private trips for two.`
         }
         keywords={`Manali tour packages${from}, Manali group tour${from}, Manali trip package prices, Manali itinerary`}
         url={path}
@@ -119,7 +112,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.7, color: "rgba(255,255,255,0.92)", maxWidth: 680, marginBottom: 28 }}>
               {c ? c.intro : <>
                 {groupStartingPrice && <>Group trips from <strong>{groupStartingPrice} per person</strong>. </>}
-                Compare pickup cities, itineraries and trip lengths. Open a package for inclusions and check availability for your dates.
+                Compare Delhi group trips and private Manali itineraries by stay nights, transfers, inclusions and taxes.
               </>}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
@@ -133,42 +126,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
         {hasComparison && (
           <section id="compare-prices" aria-labelledby="compare-prices-heading" style={{ ...section, paddingTop: 48, scrollMarginTop: 88 }}>
             <h2 id="compare-prices-heading" style={h2}>Compare Manali tour packages and prices</h2>
-            <div role="region" aria-labelledby="compare-prices-heading" tabIndex={0} style={{ overflowX: "auto", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16 }}>
-              <table aria-labelledby="compare-prices-heading" style={{ borderCollapse: "collapse", width: "100%", minWidth: 590, textAlign: "left" }}>
-                <thead style={{ background: "#ecfdf5", color: "#064e3b" }}>
-                  <tr>
-                    {["Tour package", "Starting city", "Duration", "Listed price"].map((label) => (
-                      <th key={label} scope="col" style={{ padding: "14px 18px", borderBottom: "1px solid #cbd5e1", fontSize: 14 }}>{label}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {tours.map((tour) => {
-                    const isManaliCouple = tour.slug === MANALI_COUPLE_SLUG;
-                    const day = String(tour.departureDay || "").toLowerCase();
-                    const departureLabel = isManaliCouple ? "Confirm date" : day === "friday" ? "Usually Friday" : day === "saturday" ? "Usually Saturday" : day === "both" ? "Usually Friday or Saturday" : "Confirm date";
-                    return (
-                      <tr key={tour._id || tour.slug}>
-                        <th scope="row" style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", fontSize: 14 }}>
-                          <Link href={tourHref(tour.slug)} style={{ color: "#047857", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>{tour.title}</Link>
-                        </th>
-                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14 }}>
-                          {tourStartingPoints[tour.slug] || "See itinerary"}
-                          <small style={{ display: "block", marginTop: 4, fontSize: 13 }}>{departureLabel}</small>
-                        </td>
-                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14 }}>{tour.duration || "See itinerary"}</td>
-                        <td style={{ padding: "14px 18px", borderBottom: "1px solid #e2e8f0", color: "#475569", fontSize: 14, whiteSpace: "nowrap" }}>
-                          {isManaliCouple ? `${MANALI_COUPLE_PRICE} for two` : Number(tour.price) > 0 ? `From ₹${Number(tour.price).toLocaleString("en-IN")} per person` : "Request quote"}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <p style={{ ...p, fontSize: 14, marginTop: 12 }}>
-              Open an itinerary for inclusions and booking terms. Confirm seats, room sharing and the total for your dates before booking.
-            </p>
+            <ManaliPackageComparison tours={tours} site={site} />
           </section>
         )}
 
@@ -252,7 +210,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
                 {
                   title: "Manali trip package from Delhi",
                   body: hasDelhiPackage ? "The six-day group trip lists pickup at Majnu Ka Tilla in Delhi, two hotel nights in Manali and one night in Kasol. The remaining two nights are on the road. Confirm pickup and return times for your batch." : "Ask which Delhi departures are available for your dates. Confirm the pickup point and return time before arranging onward travel.",
-                  link: hasDelhiPackage ? tourHref(DELHI_GROUP_TOUR) : "#callback",
+                  link: hasDelhiPackage ? tourHref(MANALI_DELHI_TOUR) : "#callback",
                   cta: hasDelhiPackage ? "See the Manali and Kasol package from Delhi" : "Ask about Delhi departures",
                 },
                 {
@@ -277,7 +235,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             </div>
             <h3 style={{ fontSize: 21, color: "#0e1117", margin: "28px 0 10px" }}>What affects Manali package prices?</h3>
             <p style={{ ...p, maxWidth: 950 }}>
-              The total for a Manali trip depends on your dates, pickup city, room sharing and inclusions. Check whether taxes, transfers and optional activities are included before you compare quotes. The price table shows whether a rate is per person or for two.
+              Compare quotes for the same dates, room sharing and number of stay nights. Ask what you’ll pay in total, including taxes, any transfers and optional activities you plan to book.
             </p>
           </section>
         )}
