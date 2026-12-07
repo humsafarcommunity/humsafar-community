@@ -28,8 +28,8 @@ export const CITIES = {
   },
   gwalior: {
     name: "Gwalior",
-    intro: "Humsafar Community is based in Gwalior, so many of our travellers start here. Our Manali batches leave from Delhi, and we are happy to help you plan how to join from Gwalior.",
-    reach: "Trains connect Gwalior and Delhi and take a few hours. Ask us on WhatsApp if a Gwalior pickup is possible for the batch you want, and we will tell you the best way to join.",
+    intro: "Humsafar Community is based in Gwalior. Our Friday and Saturday Manali–Kasol group departures start in Delhi. If you’re joining from Gwalior, plan your travel to the Delhi meeting point separately.",
+    reach: "Trains connect Gwalior and Delhi. Plan your journey to the Delhi meeting point separately and confirm the pickup location and time for your chosen trip before you book connecting travel.",
   },
 };
 
