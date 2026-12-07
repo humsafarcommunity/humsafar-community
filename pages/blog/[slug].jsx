@@ -18,7 +18,7 @@ import { figure } from "../../lib/figure";
 import WhatsAppLogo from "../../components/WhatsAppLogo";
 import { MANALI_COUPLE_PATH, MANALI_COUPLE_PRICE, MANALI_COUPLE_SLUG } from "../../lib/manaliCouple";
 import {
-  LADAKH_ENQUIRY, LADAKH_SEASONS, MANALI_HUB, SISSU_DISTANCE as SISSU_DISTANCE_GUIDE,
+  LADAKH_ENQUIRY, LADAKH_SEASONS, MANALI_DELHI_TOUR, MANALI_HUB, SISSU_DISTANCE as SISSU_DISTANCE_GUIDE,
   SISSU_ITINERARY as SISSU_ITINERARY_GUIDE, SISSU_TOUR, SOLANG_GUIDE, SPITI_GUIDE,
   SPITI_HUB, SPITI_TOUR, ZANSKAR_ENQUIRY, ZANSKAR_GUIDE, blogHref, tourHref,
 } from "../../lib/destinationGrowth";
@@ -34,6 +34,7 @@ import {
 const planningGuides = {
   [SISSU_DISTANCE_GUIDE]: { hub: MANALI_HUB, place: "Manali & Sissu", tour: SISSU_TOUR, tourLabel: "Manali, Solang and Sissu itinerary" },
   [SOLANG_GUIDE]: { hub: MANALI_HUB, place: "Manali", tour: SISSU_TOUR, tourLabel: "Manali itinerary with Solang and Sissu" },
+  "manali-tour-package-from-delhi-volvo-itinerary": { hub: MANALI_HUB, hubLabel: "Compare Manali tour packages and prices", place: "Manali", tour: MANALI_DELHI_TOUR, tourLabel: "Six-day Manali and Kasol group tour from Delhi" },
   [SPITI_GUIDE]: { hub: SPITI_HUB, place: "Spiti Valley", tour: SPITI_TOUR, tourLabel: "Spiti full-circuit package" },
   "spiti-valley-trip-planning-guide-best-time-cost-permits": { hub: SPITI_HUB, place: "Spiti Valley" },
   "spiti-valley-full-circuit-itinerary-9-days": { hub: SPITI_HUB, place: "Spiti Valley", tour: SPITI_TOUR, tourLabel: "9-day Spiti full-circuit package from Delhi" },
@@ -43,6 +44,7 @@ const manaliCoupleGuides = new Set([
   SISSU_ITINERARY_GUIDE,
   SOLANG_GUIDE,
   "manali-honeymoon-package-romantic-itinerary-for-couples-2026",
+  "manali-tour-package-for-couples",
 ]);
 
 const enquiryGuides = {
@@ -295,7 +297,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
             <aside aria-label={`Plan a trip to ${planner.place}`} className="bg-intro" style={{ marginBottom: 20 }}>
               <p>
                 {planner.tour && hasPlanningTour && <><Link href={tourHref(planner.tour)}>{planner.tourLabel}</Link>{" · "}</>}
-                <Link href={planner.hub}>Compare {planner.place} packages</Link>
+                <Link href={planner.hub}>{planner.hubLabel || `Compare ${planner.place} packages`}</Link>
                 {planner.hub === SPITI_HUB && <>{" · "}<a href="https://hplahaulspiti.nic.in/road-status/">Check current Spiti road notices</a></>}
               </p>
             </aside>
