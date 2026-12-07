@@ -29,8 +29,7 @@ Disallow: /private/
 # Itinerary PDFs may be crawled so bots can read their "noindex" header
 Allow: /api/itinerary/
 
-# Search result pages (thin content)
-Disallow: /search?
+# Search pages stay crawlable so crawlers can read their noindex directive.
 
 # ── SITEMAP LOCATIONS ──────────────────────────────────────────
 Sitemap: https://www.humsafarcommunity.com/sitemap.xml
