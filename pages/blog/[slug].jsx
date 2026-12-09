@@ -126,6 +126,8 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
 
   const enquiryPlace = enquiryGuides[blog.slug];
   const planner = planningGuides[blog.slug];
+  const isSissuItinerary = blog.slug === SISSU_ITINERARY_GUIDE;
+  const isSissuGuide = isSissuItinerary || blog.slug === SISSU_DISTANCE_GUIDE;
   const place = enquiryPlace || guidePlace(blog);
   const content = prepareHimachalRouteContent(blog.slug, blog.content || []);
   const headings = guideHeadings(content, 4);
@@ -138,6 +140,8 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   const intro = metadata?.answer || blog.directAnswer || blog.excerpt;
   const enquiryMessage = enquiryPlace
     ? `Hi Humsafar! I’d like help planning a ${enquiryPlace} trip. My travel month is __, starting city is __, and group size is __.`
+    : isSissuGuide
+    ? "Hi Humsafar! I read your Manali and Sissu guide and would like to compare Manali packages.\nTravel month: __\nTravellers: __"
     : planner?.hub === SPITI_HUB
     ? "Hi Humsafar! I’d like help choosing a Spiti Valley package.\nTravel month: __\nTravellers: __\nRoute (full, short, winter or undecided): __"
     : place ? `Hi Humsafar! I read your ${place} guide and want to plan a trip.` : `Hi Humsafar! I read your blog about ${blog.title} and want to book a trip.`;
@@ -146,8 +150,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
   const moreTrips = relatedTours.slice(1);
   const pkgHref = blog.slug === ZANSKAR_GUIDE
     ? ZANSKAR_ENQUIRY
-    : enquiryPlace ? LADAKH_ENQUIRY : planner?.hub || packagesHref(place);
-  const isSissuItinerary = blog.slug === SISSU_ITINERARY_GUIDE;
+    : enquiryPlace ? LADAKH_ENQUIRY : isSissuGuide ? MANALI_HUB : planner?.hub || packagesHref(place);
   // Distinguish informational Manali cost/itinerary guides from the actual bookable
   // package collection. GSC shows these older guides earning package-related
   // impressions; a direct contextual link helps both readers and crawlers.
@@ -279,15 +282,20 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               </p>
             </section>
           )}
-          {isSissuItinerary && (
-            <aside aria-label="Plan a Manali and Sissu trip" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "18px 22px", borderRadius: 16, margin: "16px 0 24px" }}>
-              <h2 style={{ color: "#064e3b", fontSize: 21, marginBottom: 7 }}>Visiting Sissu from Manali?</h2>
+          {isSissuGuide && (
+            <aside aria-labelledby="sissu-trip-options" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", padding: "18px 22px", borderRadius: 16, margin: "16px 0 24px" }}>
+              <h2 id="sissu-trip-options" style={{ color: "#064e3b", fontSize: 21, marginBottom: 7 }}>Planning a Manali trip with Sissu?</h2>
               <p style={{ margin: "0 0 12px", lineHeight: 1.6, color: "#334155" }}>
-                Compare Manali itineraries that can include an Atal Tunnel and Sissu day trip. Check the listed package details for inclusions, pickup locations, dates and prices before enquiring.
+                Compare Manali group trips by price, departure dates and Delhi pickup. Check which trips include Sissu when roads are open.
               </p>
-              <Link href="/manali-tour-packages" onClick={() => track("manali_package_hub_click", { event_label: "sissu_guide_intro" })} style={{ color: "#065f46", fontWeight: 800, textDecoration: "underline", textUnderlineOffset: 3 }}>
-                Compare Manali packages, prices and dates →
-              </Link>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <Link href={MANALI_HUB} className="bg-btn" onClick={() => track("manali_package_hub_click", { event_label: "sissu_guide_intro", guide_slug: blog.slug })}>
+                  Compare Manali packages
+                </Link>
+                <a href={waLink} target="_blank" rel="noopener noreferrer" className="bg-btn bg-btn--wa" onClick={() => track("whatsapp_click", { event_label: `blog_strip_${blog.slug}`, guide_slug: blog.slug, cta_placement: "guide_intro" })}>
+                  <WhatsAppLogo size={24} />Ask on WhatsApp
+                </a>
+              </div>
             </aside>
           )}
           {isManaliPackagePlanningGuide && (
@@ -310,7 +318,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               <Link href={companionGuide.href} style={{ color: "#065f46", textDecoration: "underline", textUnderlineOffset: 3, fontWeight: 700 }}>{companionGuide.label} →</Link>
             </aside>
           )}
-          {planner && (
+          {planner && !isSissuGuide && (
             <aside aria-label={`Plan a trip to ${planner.place}`} className="bg-intro" style={{ marginBottom: 20 }}>
               <p>
                 {planner.tour && hasPlanningTour && <><Link href={tourHref(planner.tour)}>{planner.tourLabel}</Link>{" · "}</>}
@@ -334,7 +342,7 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
               and confirm your travel dates before booking.
             </p>
           )}
-          {!enquiryPlace && <TripCta variant="strip" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />}
+          {!enquiryPlace && !isSissuGuide && <TripCta variant="strip" trip={trip} place={place} site={dynamicSite} slug={blog.slug} fallbackHref={pkgHref} />}
           <div className="bg-top">
             <div>
               {intro && (
