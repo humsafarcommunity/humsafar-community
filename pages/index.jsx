@@ -129,8 +129,8 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
   const places = availablePlaces(tours);
 
   const types = [
-    { id: "all", label: "All Types" },
-    { id: "group", label: "Group Tours" },
+    { id: "all", label: "All trip types" },
+    { id: "group", label: "Group tours" },
     { id: "corporate", label: "Corporate" },
     { id: "custom", label: "Custom" },
     { id: "educational", label: "Educational" },
@@ -178,6 +178,10 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
         type={selectedType}
         onPlace={setSelectedPlace}
         onType={setSelectedType}
+        onClear={() => {
+          setSelectedPlace("all");
+          setSelectedType("all");
+        }}
         count={filtered.length}
       />
 
@@ -194,15 +198,18 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
             {!isDefault ? (
               <>
                 <h2
+                  id="tour-package-results"
+                  tabIndex={-1}
                   style={{
                     fontFamily: "var(--sans)",
                     fontSize: "clamp(22px, 5.5vw, 34px)",
                     fontWeight: 700,
                     color: "#0e1117",
                     marginBottom: 8,
+                    scrollMarginTop: 100,
                   }}
                 >
-                  Showing {filtered.length} Package
+                  Showing {filtered.length} package
                   {filtered.length !== 1 ? "s" : ""}
                 </h2>
                 <p
@@ -213,11 +220,10 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
                     fontSize: 14,
                   }}
                 >
-                  Filtered by:{" "}
-                  {selectedPlace !== "all" &&
-                    places.find((p) => p.id === selectedPlace)?.label}
-                  {selectedType !== "all" &&
-                    ` · ${types.find((t) => t.id === selectedType)?.label}`}
+                  {[
+                    selectedPlace !== "all" && places.find((p) => p.id === selectedPlace)?.label,
+                    selectedType !== "all" && types.find((t) => t.id === selectedType)?.label,
+                  ].filter(Boolean).join(" · ")}
                 </p>
                 <div
                   style={{
