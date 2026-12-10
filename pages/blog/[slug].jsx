@@ -571,7 +571,12 @@ export async function getStaticProps({ params }) {
   const tripSelection = planningTour && !blog.relatedTourSlugs?.length
     ? { ...blog, relatedTourSlugs: [planningTour.slug] }
     : blog;
-  const relatedFull = enquiryPlace ? [] : toursForBlog(tripSelection, tours, 3);
+  const honeymoonTour = blog.slug === "manali-honeymoon-package-romantic-itinerary-for-couples-2026"
+    && tours.find((tour) => tour.slug === MANALI_COUPLE_SLUG);
+  const featuredSelection = honeymoonTour
+    ? { ...tripSelection, relatedTourSlugs: [honeymoonTour.slug, ...(tripSelection.relatedTourSlugs || []).filter((slug) => slug !== honeymoonTour.slug)] }
+    : tripSelection;
+  const relatedFull = enquiryPlace ? [] : toursForBlog(featuredSelection, tours, 3);
 
   return {
     props: {
