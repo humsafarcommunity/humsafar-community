@@ -73,7 +73,8 @@ export default function TourCard({ tour, site }) {
   if (!tour) return null;
 
   const isManaliCouple = tour.slug === MANALI_COUPLE_SLUG;
-  const departure = !isManaliCouple && tour.departureDay
+  const quoteOnly = !isManaliCouple && !(Number(tour.price) > 0);
+  const departure = !isManaliCouple && !quoteOnly && tour.departureDay
     ? tour.departureDay === "both"
       ? "Leaves Fri & Sat"
       : tour.departureDay === "friday"
@@ -90,7 +91,9 @@ export default function TourCard({ tour, site }) {
   const oldNum = Number(String(tour.oldPrice || "").replace(/[^\d.]/g, ""));
   const oldPriceText = oldNum > 0 ? oldNum.toLocaleString("en-IN") : tour.oldPrice;
   const displayPrice = isManaliCouple ? MANALI_COUPLE_TOTAL : Number(tour.price);
-  const waMsg = isManaliCouple ? MANALI_COUPLE_QUOTE : `Hi Humsafar! I'm interested in: ${tour.title} (₹${displayPrice.toLocaleString("en-IN")}). Please share dates and details.`;
+  const waMsg = quoteOnly
+    ? `Hi Humsafar! I'd like a quote for ${tour.title}.\nPreferred dates: \nTravellers: `
+    : isManaliCouple ? MANALI_COUPLE_QUOTE : `Hi Humsafar! I'm interested in: ${tour.title} (₹${displayPrice.toLocaleString("en-IN")}). Please share dates and details.`;
   const href = `/packages/${tour.slug}`;
   const chipStyle = {
     display: "inline-flex",
@@ -307,7 +310,9 @@ export default function TourCard({ tour, site }) {
             flexWrap: "wrap",
           }}
         >
-          <div itemProp="offers" itemScope itemType="https://schema.org/Offer">
+          {quoteOnly ? (
+            <strong style={{ fontSize: 14 }}>Price on request</strong>
+          ) : <div itemProp="offers" itemScope itemType="https://schema.org/Offer">
             <meta itemProp="priceCurrency" content="INR" />
             <meta itemProp="price" content={displayPrice} />
             {!isManaliCouple && tour.oldPrice && (
@@ -322,7 +327,7 @@ export default function TourCard({ tour, site }) {
             {!isManaliCouple && tour.taxNote && (
               <div style={{ fontSize: 11, color: "rgba(255,235,218,0.85)", fontFamily: FONT }}>{tour.taxNote}</div>
             )}
-          </div>
+          </div>}
           <div className="tc-actions" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Link
             href={href}
@@ -345,7 +350,7 @@ export default function TourCard({ tour, site }) {
             }}
             aria-label={`View ${tour.title} details`}
           >
-            {isManaliCouple ? "View couple package" : "View & Book →"}
+            {quoteOnly ? "View itinerary" : isManaliCouple ? "View couple package" : "View & Book →"}
           </Link>
             <a
               href={waLink(site, waMsg, `Card: ${tour.slug}`)}

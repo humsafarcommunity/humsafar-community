@@ -14,6 +14,7 @@ import { urlFor } from '../lib/sanity.image';
 import { withPublishedGuides } from "./published-guides";
 import { withLegacyGuideContent } from "./legacy-guide-content";
 import { prepareManaliCoupleTour } from "../lib/manaliCouple";
+import { CHANDIGARH_HIMACHAL_TOUR } from "../lib/destinationGrowth";
 
 const staticData = require('./data.json');
 
@@ -85,6 +86,8 @@ export async function getFreshData() {
       rating: t.rating || 5.0,
       reviews: t.reviews || 0
     }));
+    const featuredIndex = tours.findIndex((tour) => tour.slug === CHANDIGARH_HIMACHAL_TOUR);
+    if (featuredIndex > 0) tours.unshift(...tours.splice(featuredIndex, 1));
 
     const blogs = (sanityData.BLOGS || [])
       .filter(b => b.title && b.slug) // SXO: Filter out drafts/broken posts
@@ -253,19 +256,22 @@ export function generateOrganizationSchema(site = SITE) {
 }
 
 export function generateTourSchema(tour, site = SITE) {
+  const price = Number(tour.price);
+  const hasPrice = Number.isFinite(price) && price > 0;
+  const days = tour.itinerary || [];
   return {
     "@context": "https://schema.org",
-    "@type": ["Product", "TouristTrip"],
-    "@id": `${site.url}/packages/${tour.slug}#product`,
+    "@type": hasPrice ? ["Product", "TouristTrip"] : "TouristTrip",
+    "@id": `${site.url}/packages/${tour.slug}${hasPrice ? "#product" : "#trip"}`,
     name: tour.title,
     description: tour.seoDesc,
     image: tour.img,
     url: `${site.url}/packages/${tour.slug}`,
-    ...(Number.isFinite(Number(tour.price)) && Number(tour.price) > 0
+    ...(hasPrice
       ? {
           offers: {
             "@type": "Offer",
-            price: Number(tour.price),
+            price,
             priceCurrency: "INR",
             seller: {
               "@type": "TravelAgency",
@@ -280,11 +286,19 @@ export function generateTourSchema(tour, site = SITE) {
       "@id": `${site.url}/#organization`,
       name: site.name,
     },
-    itinerary: (tour.itinerary || []).map((day) => ({
+    itinerary: hasPrice ? days.map((day) => ({
       "@type": "TouristAttraction",
       name: day.title,
       description: day.desc,
-    })),
+    })) : {
+      "@type": "ItemList",
+      itemListElement: days.map((day, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: day.title,
+        description: day.desc,
+      })),
+    },
   };
 }
 
