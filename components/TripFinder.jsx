@@ -2,6 +2,7 @@ import { useRef } from "react";
 import Link from "next/link";
 
 const PLACES = [
+  ["shimla", "Shimla", "Himachal"],
   ["manali", "Manali", "Himachal"],
   ["kasol", "Kasol", "Himachal"],
   ["spiti", "Spiti", "Himachal"],

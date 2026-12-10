@@ -41,6 +41,8 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
   // Trips to a place with its own keyword page link back up to that page
   const isDelhiManaliPackage = tour?.slug === "best-manali-tour-packages-from-delhi-6-days-5-nights";
   const isManaliHoneymoonPackage = tour?.slug === MANALI_COUPLE_SLUG;
+  const quoteOnly = !isManaliHoneymoonPackage && !(Number(tour?.price) > 0);
+  const onRequest = isManaliHoneymoonPackage || quoteOnly;
   const hubText = `${tour?.title || ""} ${tour?.slug || ""} ${tour?.location || ""}`.toLowerCase();
   const hubSlug = ["manali", "spiti", "kasol", "jibhi"].find((k) => hubText.includes(k));
   const hubPlace = hubSlug ? { slug: hubSlug, name: hubSlug[0].toUpperCase() + hubSlug.slice(1) } : null;
@@ -54,7 +56,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
 
   // Next departure dates for the day(s) chosen in the CMS (Friday, Saturday or both)
   const departureDay = tour?.departureDay;
-  const departures = useMemo(() => isManaliHoneymoonPackage ? [] : getNextDepartures(departureDay, 6), [departureDay, isManaliHoneymoonPackage]);
+  const departures = useMemo(() => onRequest ? [] : getNextDepartures(departureDay, 6), [departureDay, onRequest]);
   useEffect(() => {
     if (!activeDate && departures.length > 0) setActiveDate(departures[0].toISOString());
   }, [activeDate, departures]);
@@ -91,11 +93,13 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
 
   const selectedDate = activeDate || (departures[0] ? departures[0].toISOString() : null);
   const dateLine = selectedDate ? `🗓 Date: ${new Date(selectedDate).toDateString()}\n` : "";
-  const waMessage = isManaliHoneymoonPackage ? MANALI_COUPLE_QUOTE : `Hi Humsafar! I am interested in *${tour.title}*.\n\n${dateLine}🏨 Sharing: ${sharing}\n👥 People: ${pax}\n💰 Total: ₹${totalPrice.toLocaleString("en-IN")}\n⏱ Duration: ${tour.duration}\n\nPlease share more details.`;
+  const waMessage = quoteOnly
+    ? `Hi Humsafar! I'd like a quote for ${tour.title}.\nPreferred dates: \nTravellers: `
+    : isManaliHoneymoonPackage ? MANALI_COUPLE_QUOTE : `Hi Humsafar! I am interested in *${tour.title}*.\n\n${dateLine}🏨 Sharing: ${sharing}\n👥 People: ${pax}\n💰 Total: ₹${totalPrice.toLocaleString("en-IN")}\n⏱ Duration: ${tour.duration}\n\nPlease share more details.`;
   const waHref = waLink(dynamicSite, waMessage, `/packages/${tour.slug}`);
   const hasTerms = tour.advanceAmount || tour.taxNote || tour.cancellationPolicy || tour.weatherNote;
   const trustLines = [
-    dynamicSite.totalTravelers ? `✅ ${dynamicSite.totalTravelers} travellers with us` : "✅ Experienced trip captain on every trip",
+    ...(dynamicSite.totalTravelers ? [`✅ ${dynamicSite.totalTravelers} travellers with us`] : quoteOnly ? [] : ["✅ Experienced trip captain on every trip"]),
     "💰 No payment needed to enquire",
     ...(tour.cancellationPolicy ? ["↩️ Cancellation policy listed below"] : []),
   ];
@@ -162,7 +166,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
         keywords={tour.keywords}
         image={tour.img}
         url={`/packages/${tour.slug}`}
-        type="product"
+        type={quoteOnly ? "website" : "product"}
         schemas={schemas}
         breadcrumbs={breadcrumbs}
         site={dynamicSite}
@@ -215,8 +219,11 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
             <h1 className="tp-title">{tourTitle}</h1>
             <div className="tp-meta">
               {tour.location && <span className="pin"><Icon name="pin" />{tour.location}</span>}
-              <span className="tp-chip-ok">{isManaliHoneymoonPackage ? "Confirm your dates" : `${dayLabel} departures`}</span>
+              <span className="tp-chip-ok">{onRequest ? "Confirm your dates" : `${dayLabel} departures`}</span>
             </div>
+            {quoteOnly && tour.directAnswer && (
+              <p style={{ maxWidth: 740, lineHeight: 1.65, color: "#475569", margin: "12px 0 0" }}>{tour.directAnswer}</p>
+            )}
           </section>
         </div>
 
@@ -308,7 +315,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
                   {[
                     { title: isManaliHoneymoonPackage ? "Confirm with your quote" : "What's Included", items: tour.inclusions, icon: "check", cls: "tp-yes" },
                     { title: "What's Excluded", items: tour.exclusions, icon: "x", cls: "tp-no" },
-                  ].map((sec) => (
+                  ].filter((sec) => sec.items?.length > 0).map((sec) => (
                     <section key={sec.title} aria-label={sec.title} className={`tp-card ${sec.cls}`}>
                       <h3>{sec.title}</h3>
                       <ul>
@@ -345,7 +352,7 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
                   site={dynamicSite}
                   source={`/packages/${tour.slug}`}
                   trip={isManaliHoneymoonPackage ? `${tourTitle} (${MANALI_COUPLE_PRICE} total for two)` : tour.title}
-                  title={isManaliHoneymoonPackage ? "Get a quote for two" : "Not ready to book? Get a callback"}
+                  title={quoteOnly ? "Request a trip quote" : isManaliHoneymoonPackage ? "Get a quote for two" : "Not ready to book? Get a callback"}
                   intro={isManaliHoneymoonPackage ? "Tell us when you want to go. We’ll confirm availability and send the inclusions in writing." : undefined}
                   fixedTravellers={isManaliHoneymoonPackage ? MANALI_COUPLE_TRAVELLERS : undefined}
                   submitLabel={isManaliHoneymoonPackage ? "Request my couple quote" : undefined}
@@ -366,12 +373,16 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
             <aside id="booking" className="tp-aside">
               <div style={{ background: "#fff", borderRadius: 20, border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 8px 32px rgba(0,0,0,0.1)" }}>
                 <div style={{ background: "var(--tp-accent)", padding: "22px", textAlign: "center", color: "#fff" }}>
-                  <div style={{ fontSize: 10, opacity: 0.8, textTransform: "uppercase", letterSpacing: 2, marginBottom: 4 }}>Total Cost</div>
-                  <div style={{ fontSize: 38, fontWeight: 900 }}>₹{totalPrice.toLocaleString("en-IN")}</div>
-                  <div style={{ fontSize: 12, opacity: 0.85, marginTop: 4 }}>{isManaliHoneymoonPackage ? "2 travellers · Double occupancy" : `${pax} Person(s) · ${sharing} Sharing`}</div>
+                  {quoteOnly ? <div style={{ fontSize: 26, fontWeight: 900 }}>Price on request</div> : (
+                    <>
+                      <div style={{ fontSize: 10, opacity: 0.8, textTransform: "uppercase", letterSpacing: 2, marginBottom: 4 }}>Total Cost</div>
+                      <div style={{ fontSize: 38, fontWeight: 900 }}>₹{totalPrice.toLocaleString("en-IN")}</div>
+                      <div style={{ fontSize: 12, opacity: 0.85, marginTop: 4 }}>{isManaliHoneymoonPackage ? "2 travellers · Double occupancy" : `${pax} Person(s) · ${sharing} Sharing`}</div>
+                    </>
+                  )}
                 </div>
                 <div style={{ padding: 20 }}>
-                  {isManaliHoneymoonPackage ? (
+                  {onRequest ? (
                     <p style={{ color: "#475569", margin: "0 0 16px", lineHeight: 1.6 }}>Send your preferred dates to confirm availability and inclusions.</p>
                   ) : (
                     <>
@@ -426,9 +437,9 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", background: "var(--tp-accent)", color: "#fff", padding: "14px", borderRadius: 10, fontWeight: 800, fontSize: 13, textDecoration: "none", boxSizing: "border-box", textTransform: "uppercase", letterSpacing: 0.5 }}
-                    onClick={() => track("whatsapp_click", { event_label: isManaliHoneymoonPackage ? "manali_couple_quote_sidebar" : "Tour Sidebar", ...(!isManaliHoneymoonPackage && { value: totalPrice }) })}
+                    onClick={() => track("whatsapp_click", { event_label: isManaliHoneymoonPackage ? "manali_couple_quote_sidebar" : "Tour Sidebar", ...(!onRequest && { value: totalPrice }) })}
                   >
-                    <WhatsAppLogo size={24} /> {isManaliHoneymoonPackage ? "Get a quote on WhatsApp" : "Book on WhatsApp"}
+                    <WhatsAppLogo size={24} /> {onRequest ? "Get a quote on WhatsApp" : "Book on WhatsApp"}
                   </a>
                   <p style={{ textAlign: "center", fontSize: 11, color: "#64748b", marginTop: 10 }}>No payment needed to enquire.</p>
                   <a href={telLink(dynamicSite)} onClick={() => track("call_click", { event_label: "Tour Sidebar" })} style={{ display: "block", textAlign: "center", marginTop: 6, fontSize: 13, fontWeight: 700, color: "var(--tp-accent)", textDecoration: "none" }}>
@@ -471,8 +482,12 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
         {/* Mobile booking bar: price per person, call, and book on WhatsApp with the choices made above */}
         <div className="tp-bar">
           <div className="tp-bar-price">
-            <div className="tp-bar-now">{fmt(isManaliHoneymoonPackage ? totalPrice : pricePerPerson)}{!isManaliHoneymoonPackage && showOld && <s>{fmt(oldPriceNum)}</s>}</div>
-            <span className="tp-bar-sub">{isManaliHoneymoonPackage ? "Total for two" : `${savePct > 0 ? `Save ${savePct}% • ` : ""}Per person`}</span>
+            {quoteOnly ? <span className="tp-bar-sub">Price on request</span> : (
+              <>
+                <div className="tp-bar-now">{fmt(isManaliHoneymoonPackage ? totalPrice : pricePerPerson)}{!isManaliHoneymoonPackage && showOld && <s>{fmt(oldPriceNum)}</s>}</div>
+                <span className="tp-bar-sub">{isManaliHoneymoonPackage ? "Total for two" : `${savePct > 0 ? `Save ${savePct}% • ` : ""}Per person`}</span>
+              </>
+            )}
           </div>
           <a className="tp-bar-call" href={telLink(dynamicSite)} aria-label="Call Humsafar" onClick={() => track("call_click", { event_label: "Tour Mobile Bar" })}>
             <Icon name="phone" size={22} />
@@ -482,9 +497,9 @@ export default function TourDetailPage({ tour, relatedTours, guides = [], review
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => track("whatsapp_click", { event_label: isManaliHoneymoonPackage ? "manali_couple_quote_mobile" : "Mobile Book Bar", ...(!isManaliHoneymoonPackage && { value: totalPrice }) })}
+            onClick={() => track("whatsapp_click", { event_label: isManaliHoneymoonPackage ? "manali_couple_quote_mobile" : "Mobile Book Bar", ...(!onRequest && { value: totalPrice }) })}
           >
-            <WhatsAppLogo size={24} /> {isManaliHoneymoonPackage ? "Quote for two" : "Book Now"}
+            <WhatsAppLogo size={24} /> {quoteOnly ? "Get a quote" : isManaliHoneymoonPackage ? "Quote for two" : "Book Now"}
           </a>
         </div>
       </div>

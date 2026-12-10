@@ -6,11 +6,13 @@ import Footer from "../components/Footer";
 import TourCard from "../components/TourCard";
 import BlogCard from "../components/BlogCard";
 import { SITE, getFreshData } from "../data";
+import { CHANDIGARH_HIMACHAL_TOUR } from "../lib/destinationGrowth";
+import { suggestTours } from "../lib/smartSearch";
 
 export default function SearchPage({ tours, blogs, site: freshSite, seo: seoData }) {
   const dynamicSite = freshSite?.whatsapp ? freshSite : (SITE || { name: "Humsafar Community", whatsapp: "916268496389" });
   const router = useRouter();
-  const { q } = router.query;
+  const q = typeof router.query.q === "string" ? router.query.q : "";
   
   const [searchInput, setSearchInput] = useState("");
   const [activeTab, setActiveTab] = useState("all"); // 'all' | 'tours' | 'blogs'
@@ -34,7 +36,9 @@ export default function SearchPage({ tours, blogs, site: freshSite, seo: seoData
       return;
     }
     
-    const filteredTours = (tours || []).filter(t => 
+    const featuredMatches = suggestTours((tours || []).filter((tour) => tour.slug === CHANDIGARH_HIMACHAL_TOUR), query).length > 0;
+    const filteredTours = (tours || []).filter(t =>
+      (featuredMatches && t.slug === CHANDIGARH_HIMACHAL_TOUR) ||
       t.title?.toLowerCase().includes(query) || 
       t.region?.toLowerCase().includes(query) ||
       t.location?.toLowerCase().includes(query) ||
