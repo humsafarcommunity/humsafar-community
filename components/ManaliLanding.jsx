@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import SEOHead from "./SEOHead";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
@@ -12,7 +13,7 @@ import ManaliPackageComparison from "./ManaliPackageComparison";
 import { SITE, generateOrganizationSchema, generateFAQSchema } from "../data";
 import { CITIES, CITY_SLUGS } from "../data/cities";
 import { waLink, track } from "../lib/whatsapp";
-import { MANALI_DELHI_TOUR, SISSU_DISTANCE, SISSU_ITINERARY, SISSU_TOUR, SOLANG_GUIDE, blogHref, tourHref } from "../lib/destinationGrowth";
+import { CHANDIGARH_HIMACHAL_TOUR, MANALI_DELHI_TOUR, SISSU_DISTANCE, SISSU_ITINERARY, SISSU_TOUR, SOLANG_GUIDE, blogHref, tourHref } from "../lib/destinationGrowth";
 import { MANALI_COUPLE_PATH, MANALI_COUPLE_PRICE, MANALI_COUPLE_SLUG } from "../lib/manaliCouple";
 
 // The Manali keyword page. With a `city`, it becomes "Manali tour packages from <city>".
@@ -28,6 +29,29 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   const hasDelhiPackage = tours.some((tour) => tour.slug === MANALI_DELHI_TOUR);
   const hasSissuPackage = tours.some((tour) => tour.slug === SISSU_TOUR);
   const hasComparison = !c && tours.length > 0;
+  const tripChoices = c ? [] : [
+    {
+      slug: MANALI_DELHI_TOUR,
+      heading: "Delhi group trips",
+      description: "Join a Delhi departure with return group transport. Compare hotel nights with nights spent on the road.",
+      action: "View the Delhi group itinerary",
+    },
+    {
+      slug: CHANDIGARH_HIMACHAL_TOUR,
+      heading: "Private trips from Chandigarh",
+      description: "Explore Shimla, Kasol and Manali over six days. Request a quote for your dates.",
+      action: "View the Chandigarh private itinerary",
+    },
+    {
+      slug: MANALI_COUPLE_SLUG,
+      heading: "Manali honeymoons",
+      description: "Take a private seven-day trip for two that starts and ends in Manali.",
+      action: "View the honeymoon itinerary",
+    },
+  ].flatMap((choice) => {
+    const tour = tours.find(({ slug }) => slug === choice.slug);
+    return tour ? [{ ...choice, image: tour.img }] : [];
+  });
   const groupPrices = tours
     .filter((tour) => tour.type === "group")
     .map((tour) => Number(tour.price))
@@ -112,7 +136,7 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             <p style={{ fontSize: "clamp(16px, 2.4vw, 19px)", lineHeight: 1.7, color: "rgba(255,255,255,0.92)", maxWidth: 680, marginBottom: 28 }}>
               {c ? c.intro : <>
                 {groupStartingPrice && <>Group trips from <strong>{groupStartingPrice} per person</strong>. </>}
-                Compare Delhi group trips and private Manali itineraries by stay nights, transfers, inclusions and taxes.
+                Compare Delhi group trips, private trips from Chandigarh and Manali honeymoons by stay nights, transfers, inclusions and taxes.
               </>}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
@@ -122,6 +146,34 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
             </div>
           </div>
         </section>
+
+        {tripChoices.length > 0 && (
+          <section aria-labelledby="manali-trip-types" style={{ ...section, paddingTop: 36 }}>
+            <h2 id="manali-trip-types" style={h2}>Find your kind of Manali trip</h2>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 18 }}>
+              {tripChoices.map((choice) => (
+                <article key={choice.slug} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 18, overflow: "hidden" }}>
+                  {choice.image && (
+                    <div style={{ position: "relative", aspectRatio: "2 / 1", background: "#e2e8f0" }}>
+                      <Image src={choice.image} alt="" fill quality={60} sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 850px) 50vw, 350px" style={{ objectFit: "cover" }} />
+                    </div>
+                  )}
+                  <div style={{ padding: 20 }}>
+                    <h3 style={{ fontSize: 21, color: "#064e3b", margin: "0 0 8px" }}>{choice.heading}</h3>
+                    <p style={{ color: "#475569", lineHeight: 1.6, margin: "0 0 10px" }}>{choice.description}</p>
+                    <Link
+                      href={tourHref(choice.slug)}
+                      onClick={() => track("view_book_click", { event_label: `manali_hub_trip_choice_${choice.slug}` })}
+                      style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontWeight: 800, color: "#065f46", textDecoration: "underline", textUnderlineOffset: 3 }}
+                    >
+                      {choice.action}
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {hasComparison && (
           <section id="compare-prices" aria-labelledby="compare-prices-heading" style={{ ...section, paddingTop: 48, scrollMarginTop: 88 }}>
