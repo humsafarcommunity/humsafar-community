@@ -19,7 +19,7 @@ import WhatsAppLogo from "../../components/WhatsAppLogo";
 import { MANALI_COUPLE_PATH, MANALI_COUPLE_PRICE, MANALI_COUPLE_SLUG } from "../../lib/manaliCouple";
 import { CHANDIGARH_MANALI_GUIDE, CHANDIGARH_SHIMLA_GUIDE, prepareHimachalRouteContent } from "../../lib/himachalRouteGuides";
 import {
-  LADAKH_ENQUIRY, LADAKH_SEASONS, MANALI_DELHI_TOUR, MANALI_HUB, SISSU_DISTANCE as SISSU_DISTANCE_GUIDE,
+  CHANDIGARH_HIMACHAL_TOUR, LADAKH_ENQUIRY, LADAKH_SEASONS, MANALI_DELHI_TOUR, MANALI_HUB, SISSU_DISTANCE as SISSU_DISTANCE_GUIDE,
   SISSU_ITINERARY as SISSU_ITINERARY_GUIDE, SISSU_TOUR, SOLANG_GUIDE, SPITI_GUIDE,
   SPITI_HUB, SPITI_TOUR, ZANSKAR_ENQUIRY, ZANSKAR_GUIDE, blogHref, tourHref,
 } from "../../lib/destinationGrowth";
@@ -33,6 +33,7 @@ import {
 } from "../../data";
 
 const planningGuides = {
+  [CHANDIGARH_MANALI_GUIDE]: { hub: MANALI_HUB, place: "Manali", tour: CHANDIGARH_HIMACHAL_TOUR, tourLabel: "Private Shimla, Kasol and Manali itinerary from Chandigarh" },
   [SISSU_DISTANCE_GUIDE]: { hub: MANALI_HUB, place: "Manali & Sissu", tour: SISSU_TOUR, tourLabel: "Manali, Solang and Sissu itinerary" },
   [SOLANG_GUIDE]: { hub: MANALI_HUB, place: "Manali", tour: SISSU_TOUR, tourLabel: "Manali itinerary with Solang and Sissu" },
   "manali-tour-package-from-delhi-volvo-itinerary": { hub: MANALI_HUB, hubLabel: "Compare Manali tour packages and prices", place: "Manali", tour: MANALI_DELHI_TOUR, tourLabel: "Six-day Manali and Kasol group tour from Delhi" },
@@ -292,6 +293,11 @@ export default function BlogDetailPage({ blog, relatedBlogs, relatedTours = [], 
                 <Link href={MANALI_HUB} className="bg-btn" onClick={() => track("manali_package_hub_click", { event_label: "sissu_guide_intro", guide_slug: blog.slug })}>
                   Compare Manali packages
                 </Link>
+                {hasPlanningTour && (
+                  <Link href={tourHref(SISSU_TOUR)} className="bg-btn" onClick={() => track("view_book_click", { event_label: "sissu_guide_intro", guide_slug: blog.slug })}>
+                    View the Delhi group trip with Sissu
+                  </Link>
+                )}
                 <a href={waLink} target="_blank" rel="noopener noreferrer" className="bg-btn bg-btn--wa" onClick={() => track("whatsapp_click", { event_label: `blog_strip_${blog.slug}`, guide_slug: blog.slug, cta_placement: "guide_intro" })}>
                   <WhatsAppLogo size={24} />Ask on WhatsApp
                 </a>
