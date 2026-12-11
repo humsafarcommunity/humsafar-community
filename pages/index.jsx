@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { figure } from "../lib/figure";
-import { SISSU_ITINERARY } from "../lib/destinationGrowth";
+import { CHANDIGARH_HIMACHAL_TOUR, SISSU_ITINERARY, tourHref } from "../lib/destinationGrowth";
 import SEOHead from "../components/SEOHead";
 import HeroBanner from "../components/HeroBanner";
 import DestinationCards from "../components/DestinationCards";
@@ -57,6 +57,7 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
   const internationalTours = (tours || []).filter((t) => t?.region === "international").slice(0, 4);
 
   const isDefault = selectedPlace === "all" && selectedType === "all";
+  const hasChandigarhTour = tours.some((tour) => tour.slug === CHANDIGARH_HIMACHAL_TOUR);
 
   // AEO: Homepage FAQs for "People Also Ask"
   const homepageFAQs = dynamicSite.faqs?.length > 0 ? dynamicSite.faqs : [
@@ -163,6 +164,11 @@ export default function HomePage({ tours = [], blogs = [], banners = [], destina
             <p style={{ margin: 0, color: "#334155", fontSize: 16, lineHeight: 1.65 }}>
               Humsafar Community offers Manali group tours from Delhi and custom Himalayan itineraries. Compare pickup points, stays, trip lengths and prices. Planning a drive through the Atal Tunnel? Start with our <Link href="/blog/manali-to-sissu-day-trip-guide">Manali to Sissu distance guide</Link>.
             </p>
+            {hasChandigarhTour && (
+              <p style={{ margin: "8px 0 0", color: "#334155", fontSize: 16, lineHeight: 1.65 }}>
+                Starting in Chandigarh? See our <Link href={tourHref(CHANDIGARH_HIMACHAL_TOUR)}>6-day Shimla, Kasol and Manali tour package from Chandigarh</Link>.
+              </p>
+            )}
           </div>
           <Link href="/manali-tour-packages" onClick={() => track("manali_package_hub_click", { event_label: "homepage_featured" })} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 48, padding: "10px 24px", borderRadius: 999, background: "#064e3b", color: "#fff", fontWeight: 800, textDecoration: "none", textAlign: "center" }}>
             Compare Manali tour packages
