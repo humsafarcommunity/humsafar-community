@@ -29,17 +29,21 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   const hasDelhiPackage = tours.some((tour) => tour.slug === MANALI_DELHI_TOUR);
   const hasSissuPackage = tours.some((tour) => tour.slug === SISSU_TOUR);
   const hasComparison = !c && tours.length > 0;
+  const kasolTrip = !c && tours.find((tour) => tour.slug === "manali-kasol-tour-package-from-delhi-3-nights-4-days");
+  const packageShortcuts = kasolTrip ? themes.map((theme) => theme.key === "kasol"
+    ? { ...theme, blurb: "Four days with two nights in Manali and one in Kasol", href: tourHref(kasolTrip.slug), kind: "Trip" }
+    : theme) : themes;
   const tripChoices = c ? [] : [
     {
       slug: MANALI_DELHI_TOUR,
       heading: "Delhi group trips",
-      description: "Join a Delhi departure with return group transport. Compare hotel nights with nights spent on the road.",
+      description: "The six-day Manali and Kasol group trip includes return transport from Delhi, three stay nights and two nights on the road.",
       action: "View the Delhi group itinerary",
     },
     {
       slug: CHANDIGARH_HIMACHAL_TOUR,
       heading: "Private trips from Chandigarh",
-      description: "Explore Shimla, Kasol and Manali over six days. Request a quote for your dates.",
+      description: "Start and finish in Chandigarh. Spend two nights in Shimla, one in Kasol and two in Manali, with daytime road transfers planned.",
       action: "View the Chandigarh private itinerary",
     },
     {
@@ -194,12 +198,12 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
           )}
         </section>
 
-        {themes.length > 0 && (
+        {packageShortcuts.length > 0 && (
           <section aria-label="Popular Manali trips" style={{ ...section, paddingTop: 48 }}>
             <h2 style={h2}>Popular Manali trips</h2>
             <p style={{ ...p, marginBottom: 20 }}>Not sure which Manali plan fits you? Start with what you are travelling for.</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 200px), 1fr))", gap: 14 }}>
-              {themes.map((th) => (
+              {packageShortcuts.map((th) => (
                 <Link key={th.key} href={th.href} onClick={() => track("manali_theme_click", { event_label: th.key })} style={{ display: "block", padding: "18px 18px 16px", borderRadius: 18, background: "#fff", border: "1px solid #e2e8f0", textDecoration: "none", boxShadow: "0 4px 14px rgba(15,23,42,0.05)" }}>
                   <strong style={{ display: "block", fontSize: 18, color: "#064e3b", marginBottom: 4 }}>{th.label}</strong>
                   <span style={{ display: "block", fontSize: 14, lineHeight: 1.5, color: "#475569", marginBottom: 10 }}>{th.blurb}</span>
