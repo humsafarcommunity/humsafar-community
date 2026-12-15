@@ -29,9 +29,9 @@ export default function ManaliLanding({ tours = [], themes = [], guides = [], re
   const hasDelhiPackage = tours.some((tour) => tour.slug === MANALI_DELHI_TOUR);
   const hasSissuPackage = tours.some((tour) => tour.slug === SISSU_TOUR);
   const hasComparison = !c && tours.length > 0;
-  const kasolTrip = !c && tours.find((tour) => tour.slug === "manali-kasol-tour-package-from-delhi-3-nights-4-days");
+  const kasolTrip = (!c || city === "gwalior") && tours.find((tour) => tour.slug === "manali-kasol-tour-package-from-delhi-3-nights-4-days");
   const packageShortcuts = kasolTrip ? themes.map((theme) => theme.key === "kasol"
-    ? { ...theme, blurb: "Four days with two nights in Manali and one in Kasol", href: tourHref(kasolTrip.slug), kind: "Trip" }
+    ? { ...theme, blurb: city === "gwalior" ? "Four days from Delhi, with two nights in Manali and one in Kasol" : "Four days with two nights in Manali and one in Kasol", href: tourHref(kasolTrip.slug), kind: "Trip" }
     : theme) : themes;
   const tripChoices = c ? [] : [
     {
