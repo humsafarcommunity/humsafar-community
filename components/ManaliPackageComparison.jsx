@@ -8,12 +8,14 @@ const packageFacts = {
     name: "Manali, Solang Valley & Sissu",
     route: "Delhi → Delhi",
     stays: "2 hotel nights in Manali",
+    road: "Overnight from Delhi; confirm return arrival time",
     details: "Includes return group transport and sightseeing in Manali, Kullu and Kasol. Solang Valley, Atal Tunnel and Sissu depend on road access.",
   },
   "manali-kasol-tour-package-from-delhi-3-nights-4-days": {
     name: "Manali & Kasol with rafting",
     route: "Delhi → Delhi",
     stays: "2 nights in Manali, 1 in Kasol",
+    road: "Overnight to Manali before Day 1; return drive starts on Day 4",
     details: "Includes return transport, Kullu river rafting and sightseeing. Check the meal plan and rafting availability for your dates.",
   },
   [MANALI_DELHI_TOUR]: {
@@ -34,6 +36,7 @@ const packageFacts = {
     name: "Naggar, Lahaul & Bijli Mahadev",
     route: "Delhi → Delhi",
     stays: "2 stay nights in Manali",
+    road: "2 overnight coach journeys",
     details: "Includes return AC Volvo transport, local sightseeing and the Bijli Mahadev trek. Confirm Baralacha La access for your dates.",
   },
   [CHANDIGARH_HIMACHAL_TOUR]: {
